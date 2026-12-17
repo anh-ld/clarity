@@ -20,13 +20,13 @@ npx skills add anh-ld/clarity
 /clarity <topic>        # explain a topic
 /clarity --setup        # edit config and profile
 ```
-HTML output uses Python 3 to add the shared styles and map.
+HTML output uses Python 3 to add the shared styles and map, and Chrome or Chromium (optional) to check the layout.
 
 Flags: `--html` `--md` `--inline` `--vi` `--en` `--light` `--dark` `--deep` `--quick` `--no-quiz`
 
 ## Config (`~/.config/clarity/config.yaml`)
 - `format`: `html` (default) | `md` | `inline`
-- `locale`: `vi-VN` (default) | `en-US` | any language code
+- `locale`: `auto` (default: the language you write in) | `vi-VN` | `en-US` | any language code
 - `theme`: `light` (default) | `dark`
 - `check_in`: `true` (default) | `false` (toggle quick quiz)
 - `output_dir`: `auto` (default: artifact or workspace) | custom path

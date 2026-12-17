@@ -5,7 +5,7 @@
 ```yaml
 defaults:
   format: html         # html | md | inline
-  locale: vi-VN        # any language tag
+  locale: auto         # auto (the language the user writes in, else their system's) | any language tag
   theme: light         # light | dark
   check_in: true       # collapsed quiz
   output_dir: auto     # auto | /custom/path

@@ -25,11 +25,14 @@ Explain anything so the reader gets it fast, remembers it, and can dig deeper. W
 
 ## Get the facts right
 
-- Read the **whole** source; for code, also tests and history, citing `file:line`. No source given: research it, prefer primary sources and reviews, open every page you cite (relevant sections suffice), and tag or drop what only a blog or search snippet supports.
-- **Keep hedges, scope, and exceptions,** even in key figures: "sometimes over 100" is not "100+ per plan". If the source seems to contradict itself, say how both fit. Lists match the source's totals.
+- Read the **whole** source; for code, also tests and history, citing `file:line`. No source given: research it, prefer primary sources and reviews, open every page you cite (relevant sections suffice), and tag or drop what only a blog or search snippet supports. Save a long source to a file once, then read that file once, start to end; don't fetch it again.
+- **Keep hedges, scope, and exceptions,** even in key figures: "sometimes over 100" is not "100+ per plan". Opinion stays opinion ("the speaker thinks", not "the data shows"). If the source seems to contradict itself, say how both fit. Lists match the source's totals.
+- **The source can be wrong.** Check claims it borrows from others against the original when you can. If they differ, give the correct version and say what the source said.
 - Tag only what is inferred, unknown, or your own knowledge, in parentheses right after it.
 
 ## Write
+
+Word limits mean English words: Vietnamese gets about 1.4 syllables per word. Draft within them; trimming later costs a rewrite.
 
 Privately list every key point. Pick **one main idea** the reader could repeat to a friend: the hero states it, the cards support it, the closing repeats it.
 
@@ -53,8 +56,10 @@ Privately list every key point. Pick **one main idea** the reader could repeat t
 
 ## Build and check
 
+**If you must submit a plan first** (plan mode, or another model writes the page), hand over notes, not a draft: the page gets written once, by whoever builds it. At most 600 words: output path and settings, colors, main idea, the saved source file, then per card one takeaway, the diagram type, the dropdown's question, and its facts with exact figures, hedges, who said it, and source spots. Quiz, closing, and where to go next: one line each. No finished paragraphs, no HTML or SVG, no rules this guide already gives. The builder writes from the source, using the plan as the outline.
+
 1. **HTML:** follow `references/html.md`. **Markdown, inline:** same content and order, with Mermaid or compact tables as diagrams (inline: tables or ASCII, no dropdowns).
 2. Write naturally in the page's language, labels included. Save `clarity-<slug>.<html|md>` in `output_dir` (`auto`: the agent's artifact directory, else the workspace).
-3. **Recheck against the source:** every key point placed; figures, headings, and takeaways true; every metric box explained in visible card text.
-4. **View the page** at 375px and desktop width. Fix anything clipped, overlapping, or hard to read. No browser: say you didn't view it.
+3. **View the page** at 375px and desktop width (HTML: `scripts/view.py`, see the guide). Fix anything clipped, overlapping, or hard to read in one round, then look once more only if you changed the layout. No browser: say you didn't view it.
+4. **Recheck the finished text, after your last edit,** against the source and your list of key points: every point still placed, with its hedges (put back what trimming removed, in a dropdown if space is tight); figures, headings, and takeaways true; every metric box explained in visible card text. If you change anything, rerun the script.
 5. Reply with a short summary and the file link.

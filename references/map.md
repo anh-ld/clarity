@@ -10,7 +10,7 @@ Coordinates are degrees: `viewBox="west -north width height"`, and a point is `c
 ```
 
 - Crop tightly around the points. Far-away places get a small second map: define the outline once as `<path id="w">`, then `<use href="#w">`.
-- Sizes, as a share of the viewBox width: labels 4%, pin radius 1.5%, numbered pins 2.5% with 3.3% digits.
+- Sizes, as a share of the viewBox width: labels 4.5%, pin radius 1.5%, numbered pins 2.5% with 3.3% digits.
 - Every listed place gets a pin. Nudge pins that overlap, or share one and name each member.
 - With more than 8 places, number the pins and name them in `.keys` below the map.
 - Set the sea color with `--sea`, clearly different from the land.

@@ -18,7 +18,9 @@ diagram, text
 </main>
 ```
 
-Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the `.source` link) and flags long or thin text. Fix that with small edits and run it again (with `--deep`, long dropdowns are fine).
+Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the `.source` link) and flags long or thin text. Edit only the flagged lines, never resend the whole page, and run it again (with `--deep`, long dropdowns are fine). Shorten by splitting a sentence or moving detail to the dropdown; never drop a hedge, a cause, or who said it.
+
+To view it, run `python3 <skill-dir>/scripts/view.py <file>` and open the one image it saves: the phone view at a true 375px on top, desktop below, both read left to right. Don't screenshot with `--window-size=375`: Chrome lays the page out wider and crops it, which looks like overflow.
 
 - **Metric boxes:** the 3–4 most telling figures. If the topic has no real numbers, use key words ("New SHA"), never made-up counts ("1 rule"). Each label makes sense alone, and a card explains it in visible text.
 - **Every section is a white card,** except the closing box.
@@ -33,7 +35,8 @@ Pick the simplest one that fits; neighboring cards use different ones.
 | Ideas, traits | `.tiles`, 2–4 |
 | Do / don't | one `.tiles` with a `.good` and a `.bad` box |
 | Process | `.flow`, 3–6 steps |
-| Range between extremes | `.ends` + `.scale`, 3 positions |
+| One factor, between two extremes | `.ends` + `.scale`, 3 positions |
+| Two factors crossed (2×2, 3×3) | `<table>`: one factor across, the other down, every cell filled ("no figure given" if the source has none) |
 | Layers, before / after, with / without | `.versus` with two `.stack` lists |
 | Amounts, shares, time | SVG bars, ring, curve, or axis |
 | Branches, trees, networks | SVG dots and lines in their real shape |
@@ -45,19 +48,19 @@ Pick the simplest one that fits; neighboring cards use different ones.
 <div class="ends"><span>🙈 Skip</span><span>Read 👀</span></div>
 <div class="scale"><div><span class="emoji">🧪</span><div><h3>..</h3><p>..</p></div></div></div>
 <div class="versus"><ul class="stack"><li class="label">Before</li><li>🔐 SSH</li></ul><b>→</b><ul class="stack">..</ul></div>
-<figure><svg viewBox="0 0 520 260" role="img" aria-label="..">..</svg><figcaption>..</figcaption></figure>
+<figure><svg viewBox="0 0 440 240" role="img" aria-label="..">..</svg><figcaption>..</figcaption></figure>
 <div class="cols"><div><h3>..</h3><p>..</p></div></div>
 ```
 
 - **Text** under a diagram is a `<p>` or 2–3 short `.cols`.
 - **Arrows** mean "leads to". Something that blocks or replaces a step is not the next step, and outcomes that exclude each other (hit or miss) sit side by side, never in one chain.
 - **Emoji** are literal, never a pun (🐚 is not a shell). The same thing keeps the same emoji. None inside sentences.
-- **SVG** only when size, position, or shape is the point; compute amounts to scale. Keep the `viewBox` about 520 wide, labels 1–4 words at the default size (22; smaller is unreadable on phones, so cut or space out labels instead), and colors `var(--deep)`, `var(--b)` for what must stand out, and `var(--edge)` for lines (curves need `fill="none"`).
+- **SVG** only when size, position, or shape is the point; compute amounts to scale. Keep the `viewBox` about 440 wide, labels 1–4 words at the default size (22; smaller is unreadable on phones, so cut or space out labels instead), and colors `var(--deep)`, `var(--pop)` for what must stand out, and `var(--edge)` for lines (curves need `fill="none"`).
 
 ## Color
 
 **One strong color, everything else neutral.** The CSS puts it on the metric boxes, closing box, and arrows; emoji bring the rest. Never add tints, colored borders, gradients, or a color per box: that is the AI look.
 
 - `--a` **main:** name the thing people picture first for this topic (logo, object, or place) and take its color, made rich. If it is orange (even red-orange), yellow, brown, black, white, or grey, take the next thing's color: those turn muddy or colorless. Purple, indigo, and teal only when the thing really has that color.
-- `--b` **contrast:** clearly different from `--a`, used only inside SVG diagrams to mark the one part that matters.
+- `--b` **contrast:** clearly different from `--a`, used only inside SVG diagrams, as `var(--pop)` (it lightens itself in dark mode), to mark the one part that matters.
 - `.good` and `.bad` are only for right and wrong.
