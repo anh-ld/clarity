@@ -62,4 +62,6 @@ for title, body in re.findall(r"<details\b[^>]*>\s*<summary>(.*?)</summary>(.*?)
     if not 50 <= count(body) <= 170:
         print(f"DROPDOWN, {count(body)} words (aim for 60-150): {text(title)}")
 
-print(f"{count(visible)} visible words (at most 800). Saved {page}")
+# No cap on cards: the budget is an average of 130 words per card, hero and closing included.
+budget = 130 * max(1, len(re.findall(r'<section class="card"[ >]', src)))
+print(f"{count(visible)} visible words (at most {budget}: 130 per card on average). Saved {page}")

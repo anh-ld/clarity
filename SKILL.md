@@ -37,7 +37,7 @@ Word limits mean English words: Vietnamese gets about 1.4 syllables per word. Dr
 
 Privately list every key point. Pick **one main idea** the reader could repeat to a friend: the hero states it, the cards support it, the closing repeats it.
 
-1. **4–6 cards, <= 800 words outside dropdowns,** fewer for a small topic. One idea each, in the order the reader would ask; the second card at the latest answers the title.
+1. **As many cards as the key points need,** never a fixed number: about one per 4–5 key points, fewer for a small topic. Cards average <= 130 words outside dropdowns. One idea each, in the order the reader would ask; the second card at the latest answers the title.
 2. **The diagram shows what; 30–80 words say why,** what it means, or what is surprising.
 3. **Headings** state the takeaway and are literally true.
 4. **Plain sentences:** <= 25 words, <= 15 in bullets. Explain or drop unfamiliar terms. One name per idea, kept on every card. Cut a fact before clarity.
