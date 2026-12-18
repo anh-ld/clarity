@@ -5,7 +5,7 @@ Explain any topic visually, grounded in real evidence, and matched to your level
 **Sample:** [How does a database index make queries fast?](https://clarity-skill-sample.netlify.app/) ([source](https://www.sqlite.org/queryplanner.html))
 
 ## Features
-- **Visual HTML:** One light page of metric boxes, cards, and emoji diagrams (or `--md` / `--inline`).
+- **Visual HTML:** One light page of key figures, cards, and emoji diagrams (or `--md` / `--inline`).
 - **Adaptive depth:** Matches your skill level using a short auto-updated profile.
 - **Concise, complete:** Key points upfront; dropdowns and source links to dig deeper.
 - **Honest sourcing:** Links the source and marks anything inferred, unknown, or added.

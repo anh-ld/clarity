@@ -33,20 +33,31 @@ def count(markup):
     return round(len(re.sub(CJK, " ", words).split()) / PER_WORD + len(re.findall(CJK, words)) / 1.7)
 
 
-visible = re.sub(r"<(style|title|svg|details)\b.*?</\1>", "", src, flags=re.S)
-for tag, block in re.findall(r"<(p|li|h2)\b[^>]*>(.*?)</\1>", visible, re.S):
-    limit = 25 if tag == "p" else 15
-    for sentence in re.split(r"(?<=[.!?;])[)\"”’»]*\s+|(?<=[。！？；])", text(re.sub(r"^<b>.*?</b>", "", block))):
+def sentences(markup):
+    # Not after one letter and a dot ("U.S.", "e.g."), and semicolons don't end a sentence.
+    return [s for s in re.split(r"(?<=[.!?])(?<![\s.(][A-Za-z]\.)[)\"”’»]*\s+|(?<=[。！？])", text(markup)) if s]
+
+
+# Length rules: sentences may be split, content may never be cut, so there is no limit on cards, dropdowns, or the page.
+prose = re.sub(r"<(style|title|svg)\b.*?</\1>", "", src, flags=re.S)
+for tag, block in re.findall(r"<(p|li|h2|td)\b[^>]*>(.*?)</\1>", prose, re.S):
+    limit = 15 if tag in ("li", "h2") else 25
+    for sentence in sentences(re.sub(r"^<b>.*?</b>", "", block)):
         if count(sentence) > limit:
             print(f"LONG, over {limit} words: {sentence}")
+    if tag in ("p", "td") and len(sentences(block)) > 3:
+        print(f"WALL, {len(sentences(block))} sentences in one block (split it, or make parallel items a list): {text(block)[:60]}")
 
-for card in re.findall(r'<section class="card"[^>]*>.*?</section>', visible, re.S):
+visible = re.sub(r"<details\b.*?</details>", "", prose, flags=re.S)
+for card in re.findall(r'<section\b[^>]*\bclass="card"[^>]*>.*?</section>', visible, re.S):
     # Only full sentences explain; labels and captions don't count.
-    words = sum(count(p) for _, p in re.findall(r"<(p|li)\b[^>]*>(.*?)</\1>", card, re.S) if text(p).rstrip("\"'”’»)」』）")[-1:] in tuple(".!?。！？"))
-    if not 25 <= words <= 95:
-        print(f"{'THIN' if words < 25 else 'HEAVY'}, {words} words of explanation (aim for 30-80): {text(card)[:60]}")
+    words = sum(count(p) for _, p in re.findall(r"<(p|li|td)\b[^>]*>(.*?)</\1>", card, re.S) if text(p).rstrip("\"'”’»)」』）")[-1:] in tuple(".!?。！？"))
+    if words < 25:
+        print(f"THIN, {words} words of explanation (say why the diagram matters; ignore if the diagram already does): {text(card)[:60]}")
 
-for svg in re.findall(r'<svg (?!class="map")[^>]*viewBox.*?</svg>', src, re.S):
+for svg in re.findall(r'<svg\b[^>]*viewBox.*?</svg>', src, re.S):
+    if re.match(r'<svg\b[^>]*\bclass="map"', svg):
+        continue
     box = re.search(r'viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)', svg)
     if not box:
         print(f"BAD VIEWBOX: {svg[:80]}")
@@ -57,11 +68,9 @@ for svg in re.findall(r'<svg (?!class="map")[^>]*viewBox.*?</svg>', src, re.S):
     if "<text" in svg and min(sizes) < width * 0.045:
         print(f"SMALL LABELS: font-size {min(sizes):g} in a drawing {width:g} wide (use at least {width * 0.05:.0f}, or a narrower viewBox)")
 
-cards = re.sub(r'<section class="card more"[^>]*>.*?</section>', "", src, flags=re.S)
+cards = re.sub(r'<section\b[^>]*\bclass="card more"[^>]*>.*?</section>', "", src, flags=re.S)
 for title, body in re.findall(r"<details\b[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>", cards, re.S):
-    if not 50 <= count(body) <= 170:
-        print(f"DROPDOWN, {count(body)} words (aim for 60-150): {text(title)}")
+    if count(body) < 50:
+        print(f"THIN DROPDOWN, {count(body)} words (go deeper: steps, example, numbers, or counter-argument; ignore if the point is complete): {text(title)}")
 
-# No cap on cards: the budget is an average of 130 words per card, hero and closing included.
-budget = 130 * max(1, len(re.findall(r'<section class="card"[ >]', src)))
-print(f"{count(visible)} visible words (at most {budget}: 130 per card on average). Saved {page}")
+print(f"{count(visible)} visible words. Saved {page}")

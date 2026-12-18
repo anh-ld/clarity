@@ -10,7 +10,8 @@ One self-contained file: no JavaScript, no external requests. Write it like this
 <main class="page">
 <header class="hero"><h1>...</h1><p>main idea</p><a class="source" href="...">🎬 ...</a>
 <div class="stats"><div><span class="emoji">🔍</span><b>~100%</b>label</div>...</div></header>
-<section class="card"><header class="head"><span>📖</span><div><h2>takeaway</h2><p>optional subtitle</p></div></header>
+<nav class="toc" aria-label="Contents"><ol><li><a href="#c1"><b>2–5 word topic</b><span>§1.2</span></a></li>...</ol></nav>
+<section class="card" id="c1"><header class="head"><span>📖</span><div><h2>takeaway</h2><p>optional subtitle</p></div></header>
 diagram, text
 <details><summary>question</summary>...<p><a href="{{src}}&amp;t=57s">...</a></p></details></section>
 <section class="anchor"><h2>main idea</h2><ol><li><b>When:</b> ...</li></ol></section>
@@ -18,23 +19,24 @@ diagram, text
 </main>
 ```
 
-Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the `.source` link) and flags long or thin text. Edit only the flagged lines (never resend the whole page) and run it again (with `--deep`, long dropdowns are fine). Shorten by splitting a sentence or moving detail to the dropdown; never drop a hedge, a cause, or who said it.
+Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the `.source` link) and flags long sentences, walls of text, and thin cards. Edit only the flagged lines (never resend the whole page) and run it again. Fix a flag by splitting a sentence or paragraph, turning parallel items into a list, or moving detail to the dropdown, never by dropping content.
 
-To view it, run `python3 <skill-dir>/scripts/view.py <file>` and open the one image it saves: the phone view at a true 375px on top, desktop below, both read left to right. Don't screenshot with `--window-size=375`: Chrome lays the page out wider and crops it, which looks like overflow.
+To view it, run `python3 <skill-dir>/scripts/view.py <file>` and open the one image it saves: the phone view at a true 375px on top, desktop below, both read left to right. Each image covers about 8000px of phone height; for a longer page, add `2`, `3`, ... after the file name until an image reaches the end. Don't screenshot with `--window-size=375`: Chrome lays the page out wider and crops it, which looks like overflow.
 
-- **Metric boxes:** the 3–4 most telling figures. If the topic has no real numbers, use key words ("New SHA"), never made-up counts ("1 rule"). Each label makes sense alone, and a card explains it in visible text.
-- **Every section is a white card,** except the closing box.
+- **Key figures** (`.stats`): the 3–4 most telling figures. If the topic has no real numbers, use key words ("New SHA"), never made-up counts ("1 rule"). Each label makes sense alone.
+- **Every section is a white card,** except the contents list and the closing box.
+- **Contents** (`.toc`): only past about 6 cards. Each card gets `id="c1"`, `c2`, ...; the list links to them in order.
 - **`--dark`:** use `<html data-theme="dark">`.
 
 ## Diagrams
 
-Pick the simplest one that fits; neighboring cards use different ones.
+Pick the simplest one that fits; when two fit equally, neighboring cards use different ones. A diagram that gets crowded (a flow past about 6 steps, tiles past about 4) splits in two or becomes a list or table; never drop items to fit.
 
 | Content | Use |
 | :--- | :--- |
-| Ideas, traits | `.tiles`, 2–4 |
+| Ideas, traits | `.tiles` |
 | Do / don't | one `.tiles` with a `.good` and a `.bad` box, their emoji ✅ and ❌ (never color alone) |
-| Process | `.flow`, 3–6 steps |
+| Process | `.flow` |
 | One factor, between two extremes | `.ends` + `.scale`, 3 positions |
 | Two factors crossed (2×2, 3×3) | `<table>`: one factor across, the other down, every cell filled ("no figure given" if the source has none) |
 | Layers, before / after, with / without | `.versus` with two `.stack` lists |
@@ -52,14 +54,14 @@ Pick the simplest one that fits; neighboring cards use different ones.
 <div class="cols"><div><h3>..</h3><p>..</p></div></div>
 ```
 
-- **Text** under a diagram is a `<p>` or 2–3 short `.cols`.
+- **Text** under a diagram: short paragraphs, a list, or `.cols`.
 - **Arrows** mean "leads to". Something that blocks or replaces a step is not the next step, and outcomes that exclude each other (hit or miss) sit side by side, never in one chain.
 - **Emoji** are literal, never a pun (🐚 is not a shell). The same thing keeps the same emoji. None inside sentences.
 - **SVG** only when size, position, or shape is the point; compute amounts to scale. Networks show what flows: label each line with a verb ("writes", "polls 30s"). Keep the `viewBox` about 440 wide, labels 1–4 words at the default size (22; smaller is unreadable on phones, so cut or space out labels instead), and colors `var(--deep)`, `var(--pop)` for what must stand out, and `var(--edge)` for lines (curves need `fill="none"`).
 
 ## Color
 
-**One strong color, everything else neutral.** The CSS puts it on the metric boxes, closing box, and arrows; emoji bring the rest. Never add tints, colored borders, gradients, or a color per box: that is the AI look.
+**One strong color, everything else neutral.** The CSS puts it on the key figures (accent text on a light tint), the closing box, and arrows; emoji bring the rest. Never add tints, colored borders, gradients, or a color per box: that is the AI look.
 
 - `--a` **main:** name the thing people picture first for this topic (logo, object, or place) and take its color, made rich. If it is orange (even red-orange), yellow, brown, black, white, or grey, take the next thing's color: those turn muddy or colorless. Purple, indigo, and teal only when the thing really has that color.
 - `--b` **contrast:** clearly different from `--a`, used only inside SVG diagrams, as `var(--pop)` (it lightens itself in dark mode), to mark the one part that matters.
