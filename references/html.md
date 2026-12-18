@@ -18,7 +18,7 @@ diagram, text
 </main>
 ```
 
-Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the `.source` link) and flags long or thin text. Edit only the flagged lines, never resend the whole page, and run it again (with `--deep`, long dropdowns are fine). Shorten by splitting a sentence or moving detail to the dropdown; never drop a hedge, a cause, or who said it.
+Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the `.source` link) and flags long or thin text. Edit only the flagged lines (never resend the whole page) and run it again (with `--deep`, long dropdowns are fine). Shorten by splitting a sentence or moving detail to the dropdown; never drop a hedge, a cause, or who said it.
 
 To view it, run `python3 <skill-dir>/scripts/view.py <file>` and open the one image it saves: the phone view at a true 375px on top, desktop below, both read left to right. Don't screenshot with `--window-size=375`: Chrome lays the page out wider and crops it, which looks like overflow.
 
@@ -33,7 +33,7 @@ Pick the simplest one that fits; neighboring cards use different ones.
 | Content | Use |
 | :--- | :--- |
 | Ideas, traits | `.tiles`, 2–4 |
-| Do / don't | one `.tiles` with a `.good` and a `.bad` box |
+| Do / don't | one `.tiles` with a `.good` and a `.bad` box, their emoji ✅ and ❌ (never color alone) |
 | Process | `.flow`, 3–6 steps |
 | One factor, between two extremes | `.ends` + `.scale`, 3 positions |
 | Two factors crossed (2×2, 3×3) | `<table>`: one factor across, the other down, every cell filled ("no figure given" if the source has none) |
@@ -55,7 +55,7 @@ Pick the simplest one that fits; neighboring cards use different ones.
 - **Text** under a diagram is a `<p>` or 2–3 short `.cols`.
 - **Arrows** mean "leads to". Something that blocks or replaces a step is not the next step, and outcomes that exclude each other (hit or miss) sit side by side, never in one chain.
 - **Emoji** are literal, never a pun (🐚 is not a shell). The same thing keeps the same emoji. None inside sentences.
-- **SVG** only when size, position, or shape is the point; compute amounts to scale. Keep the `viewBox` about 440 wide, labels 1–4 words at the default size (22; smaller is unreadable on phones, so cut or space out labels instead), and colors `var(--deep)`, `var(--pop)` for what must stand out, and `var(--edge)` for lines (curves need `fill="none"`).
+- **SVG** only when size, position, or shape is the point; compute amounts to scale. Networks show what flows: label each line with a verb ("writes", "polls 30s"). Keep the `viewBox` about 440 wide, labels 1–4 words at the default size (22; smaller is unreadable on phones, so cut or space out labels instead), and colors `var(--deep)`, `var(--pop)` for what must stand out, and `var(--edge)` for lines (curves need `fill="none"`).
 
 ## Color
 
