@@ -89,6 +89,22 @@ if quiz := re.search(r'<section\b[^>]*\bclass="card quiz".*?</section>', src, re
     tested = set(re.findall(r'href="#(c\d+)"', "".join(re.findall(r'<p class="qn">.*?</p>', quiz[0], re.S))))
     if untested := [c for c in re.findall(r'<section\b[^>]*\bid="(c\d+)"', src) if c not in tested]:
         flag(f"UNTESTED: no quiz question links {', '.join(untested)} (every card needs one)")
+    # The CSS reveals reasons by position, for up to 4 options, so a miscount breaks the question silently.
+    questions = re.findall(r'<div id="(q\d+)">(.*?)(?=<div id="q\d+">|</section>)', quiz[0], re.S)
+    for i, (qid, q) in enumerate(questions, 1):
+        options = len(re.findall(r"<label\b", q))
+        whys = re.search(r'<div class="whys">(.*?)</div>', q, re.S)
+        reasons = len(re.findall(r"<p\b", whys[1])) if whys else 0
+        if not 3 <= options <= 4 or reasons != options:
+            flag(f"QUIZ {qid}: {options} options, {reasons} reasons (3 or 4 options, one reason each, same order)")
+        links = re.findall(r'href="#(q\d+)"', "".join(re.findall(r'<p class="qnav">.*?</p>', q, re.S)))
+        expected = [f"q{j}" for j in (i - 1, i + 1) if 1 <= j <= len(questions)]
+        if qid != f"q{i}" or links != expected:
+            flag(f"QUIZ {qid}: question {i} needs id=\"q{i}\" and .qnav links to {', '.join('#' + e for e in expected) or 'nothing'}")
+        if qn := re.search(r'<p class="qn">(.*?)</p>', q, re.S):
+            numbers = re.findall(r"\d+", text(qn[1]).split("·")[0])[:2]
+            if len(numbers) == 2 and numbers != [str(i), str(len(questions))]:
+                flag(f"QUIZ {qid}: .qn says {' of '.join(numbers)}, should be {i} of {len(questions)}")
 
 print(f"{count(visible)} visible words. Saved {page}", flush=True)
 # THIN flags may be fine as they are, so only the others hold the screenshot back.
