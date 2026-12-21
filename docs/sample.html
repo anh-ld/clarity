@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="en-US"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clarity — Anatomy of an SQL Index</title>
+<style>:root{--a:#1d4ed8;--b:#db2777}
+{{base.css}}</style>
+<main class="page">
+<header class="hero"><h1>Anatomy of an SQL index</h1>
+<p>An index is a sorted linked list of leaves with a B-tree on top. The tree finds the first leaf in a few hops; walking more leaves and fetching table rows is what makes a lookup slow.</p>
+<a class="source" href="https://use-the-index-luke.com/sql/anatomy">📘 Use The Index, Luke — Chapter 1: Anatomy of an Index</a>
+<div class="stats">
+<div><span class="emoji">🌳</span><b>4–5</b>tree levels in real indexes with millions of rows</div>
+<div><span class="emoji">📚</span><b>Hundreds</b>of entries per tree node, often</div>
+<div><span class="emoji">👣</span><b>3 steps</b>in every index lookup</div>
+<div><span class="emoji">⚠️</span><b>1 of 3</b>steps has an upper bound on blocks read</div>
+</div>
+<figure><svg viewBox="0 0 440 270" role="img" aria-label="Overview: the B-tree leads to the leaf chain, which points to the table. Step 1 is bounded, steps 2 and 3 are not.">
+<g fill="var(--card)" stroke="var(--edge)" stroke-width="2">
+<rect x="10" y="10" width="220" height="56" rx="12"/><rect x="10" y="106" width="220" height="56" rx="12"/><rect x="10" y="202" width="220" height="56" rx="12"/></g>
+<g stroke="var(--edge)" stroke-width="2.5"><line x1="120" y1="66" x2="120" y2="106"/><line x1="120" y1="162" x2="120" y2="202"/></g>
+<g text-anchor="middle" font-weight="700">
+<a href="#c4"><text x="120" y="46">🌳 B-tree</text></a>
+<a href="#c2"><text x="120" y="142">🔗 Leaf chain</text></a>
+<a href="#c3"><text x="120" y="238">📦 Table heap</text></a></g>
+<g font-size="20" fill="var(--muted)"><text x="130" y="92">finds 1st leaf</text><text x="130" y="188">ROWID per hit</text></g>
+<g font-size="20"><a href="#c5"><text x="252" y="32" fill="var(--deep)" font-weight="700">Step 1</text></a><text x="252" y="56">≤ tree depth</text>
+<a href="#c7"><text x="252" y="128" fill="var(--pop)" font-weight="700">Step 2</text></a><text x="252" y="152">no upper bound</text>
+<a href="#c7"><text x="252" y="224" fill="var(--pop)" font-weight="700">Step 3</text></a><text x="252" y="248">1 access per hit</text></g>
+</svg><figcaption>The <a href="#c1">index</a> is the top two boxes. Steps 2 and 3 are where lookups get slow (<a href="#c8">read the plan</a>).</figcaption></figure>
+</header>
+
+<nav class="toc" aria-label="Contents"><details><summary>Contents · 8 cards</summary><ol>
+<li><a href="#c1"><b>An index is a sorted copy</b><span>§Intro</span></a></li>
+<li><a href="#c2"><b>Leaves: a doubly linked list</b><span>§Leaf nodes</span></a></li>
+<li><a href="#c3"><b>Leaf blocks point to the heap</b><span>§Leaf nodes</span></a></li>
+<li><a href="#c4"><b>How the B-tree is built</b><span>§B-tree</span></a></li>
+<li><a href="#c5"><b>Tree traversal</b><span>§B-tree</span></a></li>
+<li><a href="#c6"><b>Why depth stays tiny</b><span>§B-tree</span></a></li>
+<li><a href="#c7"><b>Where slowness comes from</b><span>§Slow indexes</span></a></li>
+<li><a href="#c8"><b>Plan operations</b><span>§Slow indexes</span></a></li>
+</ol></details></nav>
+
+<section class="card" id="c1"><header class="head"><span>📇</span><div><h2>An index is a separate, sorted copy of table data</h2><p>"An index makes the query fast" is true but too shallow</p></div></header>
+<div class="tiles">
+<div><span class="emoji">💾</span><div><h3>Own structure</h3><p>Built by <code>create index</code>, with its own disk space.</p></div></div>
+<div><span class="emoji">📑</span><div><h3>Pure redundancy</h3><p>A copy of the indexed columns; the table stays unchanged.</p></div></div>
+<div><span class="emoji">👉</span><div><h3>Points elsewhere</h3><p>Like a book's index, it refers to data stored in another place.</p></div></div>
+</div>
+<p>Searching it works like a phone book: every entry has a well-defined order, so the order itself tells you where an entry sits.</p>
+<p>The hard part is change. The database must apply every <code>insert</code>, <code>delete</code> and <code>update</code> immediately, keep the order, and avoid moving large amounts of data.</p>
+<details><summary>Why can't a database just work like a printed phone book?</summary>
+<ul><li>A printed directory has no space between entries for new ones.</li><li>So it collects changes and applies them in the next printing.</li><li>An SQL database can't wait; it updates the order on every write.</li></ul>
+<p>The fix combines two structures: a <b>doubly linked list</b> (the leaves) and a <b>search tree</b> (the B-tree). The author says these two explain most of a database's performance traits. The chapter aims for "just enough" depth to follow SQL tuning in the rest of the book, not a full B-tree treatise.</p>
+<p><a href="https://use-the-index-luke.com/sql/anatomy">Source: chapter intro</a></p></details></section>
+
+<section class="card" id="c2"><header class="head"><span>🔗</span><div><h2>Leaves keep a logical order with a doubly linked list</h2><p>Physical position on disk doesn't matter</p></div></header>
+<div class="versus"><ul class="stack"><li class="label">Stored in order</li><li>📥 Insert one entry</li><li>🚚 Shift every later entry</li><li>🐢 Slow inserts</li></ul><b>→</b><ul class="stack"><li class="label">Linked list</li><li>📥 Insert one entry</li><li>🔀 Update neighbors' pointers</li><li>⚡ No data moves</li></ul></div>
+<p>Each leaf node links to the one before and after it, like a chain. A new node goes anywhere on disk; relinking its two neighbors puts it in the right logical place.</p>
+<p>Because links run both ways, the database can read the index forwards or backwards.</p>
+<details><summary>Is this the same linked list I use in code?</summary>
+<p>Yes, the same idea. Many languages ship it as a collection:</p>
+<table><tr><th>Language</th><th>Name</th></tr><tr><td>Java</td><td><code>java.util.LinkedList</code></td></tr><tr><td>.NET Framework</td><td><code>System.Collections.Generic.LinkedList</code></td></tr><tr><td>C++</td><td><code>std::list</code></td></tr></table>
+<p>The index's main job is to provide an ordered view of the data. Storing entries physically in sequence would give that order. But every insert would then move the following entries, and moving large amounts of data is very slow.</p><p>Separating logical order from physical order solves it: an insert only changes some pointers.</p>
+<p><a href="https://use-the-index-luke.com/sql/anatomy/the-leaf-nodes">Source: The Index Leaf Nodes</a></p></details></section>
+
+<section class="card" id="c3"><header class="head"><span>📦</span><div><h2>Each leaf is a block of entries pointing into an unsorted heap</h2></div></header>
+<figure><svg viewBox="0 0 440 260" role="img" aria-label="Three sorted index leaves on the left, each entry pointing to rows scattered across three unsorted table blocks on the right.">
+<g text-anchor="middle" font-weight="700" font-size="20"><text x="90" y="24">Index leaves</text><text x="350" y="24">Table heap</text></g>
+<g stroke="var(--edge)" stroke-width="2" fill="none">
+<line x1="170" y1="65" x2="270" y2="205"/><line x1="170" y1="65" x2="270" y2="65"/><line x1="170" y1="135" x2="270" y2="135"/><line x1="170" y1="135" x2="270" y2="205"/><line x1="170" y1="205" x2="270" y2="65"/><line x1="170" y1="205" x2="270" y2="135"/>
+<line x1="90" y1="90" x2="90" y2="110"/><line x1="90" y1="160" x2="90" y2="180"/></g>
+<g fill="var(--card)" stroke="var(--edge)" stroke-width="2"><rect x="10" y="40" width="160" height="50" rx="10"/><rect x="10" y="110" width="160" height="50" rx="10"/><rect x="10" y="180" width="160" height="50" rx="10"/>
+<rect x="270" y="40" width="160" height="50" rx="10"/><rect x="270" y="110" width="160" height="50" rx="10"/><rect x="270" y="180" width="160" height="50" rx="10"/></g>
+<g text-anchor="middle"><text x="90" y="73">11 13 18</text><text x="90" y="143">21 27 27</text><text x="90" y="213">34 35 39</text>
+<text x="350" y="73">27 · 11 · 35</text><text x="350" y="143">39 · 21</text><text x="350" y="213">13 · 34 · 18</text></g>
+</svg><figcaption>Sorted keys on the left, scattered rows on the right (illustrative values)</figcaption></figure>
+<p>A leaf node lives in one database block (or page), the smallest storage unit. All blocks are the same size, typically a few kilobytes, and each holds as many entries as fit.</p>
+<p>Each entry holds the indexed columns (the key) plus a ROWID or RID that points to the row. The table itself is a heap: rows and blocks follow no order and have no links between them.</p>
+<details><summary>So where exactly does the order live?</summary>
+<p>On two levels at once:</p>
+<ol><li><b>Inside each leaf:</b> the entries in one block are sorted.</li><li><b>Between leaves:</b> the doubly linked list orders the blocks.</li></ol>
+<p>The table has neither: rows in one table block are unrelated, and table blocks aren't connected.</p><p>That's why reading many rows through an index can touch many different table blocks, one of the two causes of slow lookups covered later. The book's Figure 1.1 draws this: index entries with the key in column 2, each linked to its table row.</p>
+<p><a href="https://use-the-index-luke.com/sql/anatomy/the-leaf-nodes#fig-LeafNodes">Source: Figure 1.1, Index Leaf Nodes and Corresponding Table Data</a></p></details></section>
+
+<section class="card" id="c4"><header class="head"><span>🌳</span><div><h2>The B-tree stores each leaf's biggest key, layer by layer</h2><p>Leaf blocks sit on disk in random order, like a phone book with shuffled pages</p></div></header>
+<figure><svg viewBox="0 0 440 250" role="img" aria-label="Root node 39 83 98 points to a branch node 46 53 57 83, which points to four leaves whose biggest keys are 46, 53, 57 and 83.">
+<g stroke="var(--edge)" stroke-width="2"><line x1="246" y1="66" x2="220" y2="110"/><line x1="190" y1="66" x2="40" y2="100"/><line x1="282" y1="66" x2="420" y2="100"/>
+<line x1="140" y1="160" x2="55" y2="196"/><line x1="190" y1="160" x2="165" y2="196"/><line x1="245" y1="160" x2="275" y2="196"/><line x1="300" y1="160" x2="385" y2="196"/></g>
+<g fill="var(--card)" stroke="var(--edge)" stroke-width="2"><rect x="150" y="16" width="140" height="50" rx="10"/><rect x="4" y="196" width="102" height="46" rx="10"/><rect x="114" y="196" width="102" height="46" rx="10"/><rect x="224" y="196" width="102" height="46" rx="10"/><rect x="334" y="196" width="102" height="46" rx="10"/></g>
+<rect x="110" y="110" width="220" height="50" rx="10" fill="var(--card)" stroke="var(--pop)" stroke-width="3"/>
+<g text-anchor="middle"><text x="220" y="49">39 83 98</text><text x="220" y="143" font-weight="700">46 53 57 83</text>
+<g font-size="20"><text x="55" y="226">40 43 <tspan fill="var(--pop)" font-weight="700">46</tspan></text><text x="165" y="226">53 <tspan fill="var(--pop)" font-weight="700">53</tspan></text><text x="275" y="226">55 57 <tspan fill="var(--pop)" font-weight="700">57</tspan></text><text x="385" y="226">67 83 <tspan fill="var(--pop)" font-weight="700">83</tspan></text></g></g>
+</svg><figcaption>Root → branch → leaves, after the book's Figure 1.2 (30-entry example)</figcaption></figure>
+<p>Each branch entry is the biggest key of one leaf. The first leaf tops out at 46, so the branch holds 46, 53, 57 and 83.</p>
+<p>Layers stack until all keys fit in one root node. Every leaf sits at the same distance from the root, which makes the tree <b>balanced</b>.</p>
+<details><summary>Is a B-tree a binary tree, and who keeps it balanced?</summary>
+<ul><li><b>Not binary:</b> a B-tree is a <i>balanced</i> tree; nodes hold many entries, not two.</li><li><b>Built bottom-up:</b> one branch layer covers all leaves, the next covers that layer, until one root remains.</li><li><b>Maintained for you:</b> the database applies every write to the index and rebalances it.</li></ul>
+<p>That upkeep is not free. Every <code>insert</code>, <code>delete</code> and <code>update</code> pays maintenance overhead on each index; the book's Chapter 8, "Modifying Data", covers the cost. The tree exists because the leaves are physically shuffled: opening the directory at "Robinson" says nothing about where "Smith" is.</p>
+<p><a href="https://use-the-index-luke.com/sql/anatomy/the-tree#TreeNodes">Source: Figure 1.2, B-tree Structure</a></p></details></section>
+
+<section class="card" id="c5"><header class="head"><span>🧭</span><div><h2>Traversal takes the first entry ≥ the key, at every level</h2><p>Searching for 57</p></div></header>
+<ol class="flow"><li><span class="emoji">🌳</span><b>Root</b><span>39, 83 → 83 ≥ 57</span></li><li><span class="emoji">🌿</span><b>Branch</b><span>46, 53, 57 → 57 ≥ 57</span></li><li><span class="emoji">🍃</span><b>Leaf</b><span>finds two 57s</span></li></ol>
+<p>The search starts at the root and reads entries in ascending order until one is greater than or equal to the key. It follows that entry's reference down and repeats until it reaches a leaf.</p>
+<p>The author calls this the <b>first power of indexing</b>: it's almost instant, even on huge data sets.</p>
+<details><summary>Why is traversal so fast no matter where the key is?</summary>
+<ol><li><b>Balance:</b> every element takes the same number of steps.</li><li><b>Logarithmic depth:</b> depth grows very slowly as the leaf count grows (next card).</li></ol>
+<p>In the book's Figure 1.3, the root holds 39, 83 and 98. The first value ≥ 57 is 83, so the search follows 83 to its branch, then 57 to its leaf. The result is a leaf, fast; what happens after the leaf decides the real cost, as the "Slow indexes" card shows.</p>
+<p><a href="https://use-the-index-luke.com/sql/anatomy/the-tree#TreeTraversal">Source: Figure 1.3, B-Tree Traversal</a></p></details></section>
+
+<section class="card" id="c6"><header class="head"><span>📐</span><div><h2>More entries per node means a shallower tree</h2><p>Tree depth is a logarithm; its base is the entries per node</p></div></header>
+<div class="versus"><ul class="stack"><li class="label">Book's toy index</li><li>4 entries per node</li><li>×4 per level</li><li>10 levels for ~1M</li></ul><b>→</b><ul class="stack"><li class="label">Real index</li><li>Hundreds per node</li><li>~×100 per level</li><li>4–5 levels for millions</li></ul></div>
+<p>Each new level multiplies capacity by the entries per node. Databases pack as many entries as possible into each node, often hundreds, so trees stay very shallow.</p>
+<p>A depth of six is hardly ever seen, which is why traversal cost barely changes as a table grows.</p>
+<details><summary>How fast does capacity grow with depth?</summary>
+<p>For the toy index with 4 entries per node, capacity quadruples with each level:</p>
+<table><tr><th>Tree depth</th><th>Index entries</th></tr><tr><td>3</td><td>64</td></tr><tr><td>4</td><td>256</td></tr><tr><td>5</td><td>1,024</td></tr><tr><td>6</td><td>4,096</td></tr><tr><td>7</td><td>16,384</td></tr><tr><td>8</td><td>65,536</td></tr><tr><td>9</td><td>262,144</td></tr><tr><td>10</td><td>1,048,576</td></tr></table>
+<p>A logarithm reverses this: depth is log<sub>4</sub> of the entry count. The entries per node are the logarithm's base. The main factor in lookup speed is that base: the higher it is, the shallower the tree and the faster the traversal.</p>
+<p><a href="https://use-the-index-luke.com/sql/anatomy/the-tree#sb-log">Source: Logarithmic Scalability</a></p></details></section>
+
+<section class="card" id="c7"><header class="head"><span>🐢</span><div><h2>Slow lookups come from the leaf chain and the table, not a broken tree</h2></div></header>
+<ol class="flow"><li><span class="emoji">🌳</span><b>1. Traverse tree</b><span>bounded by depth</span></li><li><span class="emoji">🔗</span><b>2. Follow leaf chain</b><span>no bound</span></li><li><span class="emoji">📦</span><b>3. Fetch table rows</b><span>one access per hit</span></li></ol>
+<p>Only step 1 has an upper bound on blocks read: the index depth. Steps 2 and 3 can read many blocks, and they cause slow index lookups.</p>
+<p>The search for 57 already shows step 2: the next leaf might hold more 57s, so the database must read it too. Step 3 adds a table access per hit, often hundreds per leaf, scattered across blocks.</p>
+<details><summary>What about the "degenerated index" that needs a rebuild?</summary>
+<p>It's a long-lived myth. It claims slow lookups mean a "broken" or "unbalanced" tree, and sells a rebuild as the miracle fix.</p>
+<ul><li><b>Root of the myth:</b> believing a lookup only traverses the tree.</li><li><b>The author's claim:</b> rebuilding does not improve performance in the long run.</li><li><b>Real cause:</b> steps 2 and 3, which the tree can't bound.</li></ul>
+<p>The book's Appendix B, "Myth Directory", covers this and other myths in detail.</p>
+<p><a href="https://use-the-index-luke.com/sql/anatomy/slow-indexes">Source: Slow Indexes, Part I</a></p></details></section>
+
+<section class="card" id="c8"><header class="head"><span>🔍</span><div><h2>The execution plan shows which steps run</h2><p>Oracle names all three explicitly</p></div></header>
+<table><tr><th>Oracle operation</th><th>Steps</th><th>Used when</th></tr>
+<tr><td><code>INDEX UNIQUE SCAN</code></td><td>1</td><td>A unique constraint ensures at most one match</td></tr>
+<tr><td><code>INDEX RANGE SCAN</code></td><td>1 + 2</td><td>Fallback when several entries could match</td></tr>
+<tr><td><code>TABLE ACCESS BY INDEX ROWID</code></td><td>3</td><td>Often once per row a scan matched</td></tr></table>
+<p>Most databases tell you how they use an index; Oracle is just the most verbose. The danger sign: a range scan can read a large part of the index, then pay one table access per row.</p>
+<div class="tiles"><div class="good"><span class="emoji">✅</span><div><h3>Do</h3><p>Read the plan and count rows per range scan.</p></div></div><div class="bad"><span class="emoji">❌</span><div><h3>Don't</h3><p>Rebuild the index and hope.</p></div></div></div>
+<details><summary>Why is "uses an index" not the same as "fast"?</summary>
+<p>A plan that shows an index operation only proves step 1 ran. If it's an <code>INDEX RANGE SCAN</code>, the database walked the leaf chain for every match, possibly a large part of the index.</p>
+<p>If <code>TABLE ACCESS BY INDEX ROWID</code> follows, each of those rows costs one more table access, and those rows sit scattered across heap blocks. Together they turn a trivial-looking statement into a slow one, even though the tree traversal was instant.</p>
+<p>The next chapter, "The Where Clause", shows how query wording decides how much of the index gets scanned.</p>
+<p><a href="https://use-the-index-luke.com/sql/anatomy/slow-indexes">Source: Slow Indexes, Part I (plan operations)</a></p></details></section>
+
+<section class="anchor"><h2>The tree finds the first leaf fast. Leaf hops and table fetches set the cost.</h2><ol>
+<li><b>When a query is slow despite an index:</b> read the plan and count range-scan rows and table accesses.</li>
+<li><b>Before you rebuild an index:</b> rebuilding doesn't fix it long term; the tree was rarely the problem.</li>
+<li><b>Before you add an index:</b> it's a full copy that every insert, update and delete must maintain.</li></ol></section>
+
+<section class="card quiz" id="quiz"><header class="head"><span>🧠</span><div><h2>Check yourself</h2><p>9 questions · pick an answer to see why</p></div></header>
+<div class="deck">
+<div id="q1"><p class="qn">QUESTION 1 OF 9 · <a href="#c1">An index is a sorted copy</a></p><h3>You create an index on <code>orders.customer_id</code> in a 50 GB table. What happens to the table's own data?</h3>
+<div class="opts"><label><input type="radio" name="q1">Its rows get re-sorted by <code>customer_id</code>.</label><label class="ok"><input type="radio" name="q1">Nothing. A separate sorted copy of <code>customer_id</code>, with row pointers, takes its own disk space.</label><label><input type="radio" name="q1"><code>customer_id</code> moves out of the table into the index.</label></div>
+<div class="whys"><p>❌ Creating an index doesn't change table data. The table stays a heap in no order.</p><p class="ok">✅ An index is pure redundancy: its own structure, a copy of the indexed column, pointing back to the table.</p><p>❌ It's a copy, not a move. Both places now hold the value.</p></div>
+<p class="qnav"><a href="#q2">Next →</a></p></div>
+<div id="q2"><p class="qn">QUESTION 2 OF 9 · <a href="#c2">Leaves: a doubly linked list</a></p><h3>The index needs a new leaf node between two existing ones. What does the database do?</h3>
+<div class="opts"><label><input type="radio" name="q2">Shift every later leaf to make room.</label><label><input type="radio" name="q2">Queue the change and reorder in a nightly batch.</label><label class="ok"><input type="radio" name="q2">Write the leaf anywhere on disk and relink its two neighbors.</label></div>
+<div class="whys"><p>❌ That's what physical order would need. Moving large amounts of data is exactly what the design avoids.</p><p>❌ That's the printed phone book's way. A database applies every write immediately.</p><p class="ok">✅ The doubly linked list keeps logical order; physical position doesn't matter. Only a few pointers change.</p></div>
+<p class="qnav"><a href="#q1">← Previous</a><a href="#q3">Next →</a></p></div>
+<div id="q3"><p class="qn">QUESTION 3 OF 9 · <a href="#c2">Leaves</a>, <a href="#c3">leaf blocks</a></p><h3>A query wants rows in <i>descending</i> order of the indexed key. Can it walk the index?</h3>
+<div class="opts"><label class="ok"><input type="radio" name="q3">Yes, the leaf chain links both ways, so it reads backwards.</label><label><input type="radio" name="q3">Only if the table is also stored in key order.</label><label><input type="radio" name="q3">No, a forward index only reads forwards.</label></div>
+<div class="whys"><p class="ok">✅ Each leaf points to the one before and after it, so the database can read the index in either direction.</p><p>❌ The table is an unsorted heap either way. Order lives in the index alone.</p><p>❌ A doubly linked list exists precisely so the database can go either direction.</p></div>
+<p class="qnav"><a href="#q2">← Previous</a><a href="#q4">Next →</a></p></div>
+<div id="q4"><p class="qn">QUESTION 4 OF 9 · <a href="#c3">Leaf blocks point to the heap</a></p><h3>1,000 matching entries sit in 3 adjacent leaf blocks. How many table blocks might those rows touch?</h3>
+<div class="opts"><label><input type="radio" name="q4">About 3, the same as the leaves.</label><label><input type="radio" name="q4">Exactly 1, since rows with the same key are stored together.</label><label class="ok"><input type="radio" name="q4">Up to 1,000, one per row in the worst case.</label></div>
+<div class="whys"><p>❌ That assumes the table is ordered like the index. It's a heap: rows follow no order.</p><p>❌ Nothing groups rows in a heap; rows in one block are unrelated.</p><p class="ok">✅ Each entry's ROWID can point to a different heap block, so every hit may cost its own table access.</p></div>
+<p class="qnav"><a href="#q3">← Previous</a><a href="#q5">Next →</a></p></div>
+<div id="q5"><p class="qn">QUESTION 5 OF 9 · <a href="#c4">How the B-tree is built</a>, <a href="#c1">card 1</a></p><h3>Inserts into a write-heavy table got slower after you added its 9th index. Why?</h3>
+<div class="opts"><label class="ok"><input type="radio" name="q5">Every insert now updates 9 indexes and keeps each tree balanced.</label><label><input type="radio" name="q5">The 9th index left the tree unbalanced.</label><label><input type="radio" name="q5">Inserts must traverse 9 trees to find a free spot in the table.</label></div>
+<div class="whys"><p class="ok">✅ The database applies each write to every index. That maintenance overhead grows with each index you add.</p><p>❌ The database rebalances automatically on every write; a B-tree's depth is always equal everywhere.</p><p>❌ The table is a heap; an insert's extra cost is updating the indexes, not finding table space.</p></div>
+<p class="qnav"><a href="#q4">← Previous</a><a href="#q6">Next →</a></p></div>
+<div id="q6"><p class="qn">QUESTION 6 OF 9 · <a href="#c5">Tree traversal</a>, <a href="#c4">card 4</a></p><h3>The root holds 39, 83, 98. You search for 90. Which entry does the traversal follow?</h3>
+<div class="opts"><label><input type="radio" name="q6">83, the closest key below 90.</label><label class="ok"><input type="radio" name="q6">98, the first entry ≥ 90.</label><label><input type="radio" name="q6">All three, then it compares the results.</label></div>
+<div class="whys"><p>❌ Tempting, but each entry is a subtree's <i>biggest</i> key. Everything under 83 is ≤ 83, so 90 can't be there.</p><p class="ok">✅ Traversal reads entries in ascending order and follows the first one greater than or equal to the key.</p><p>❌ Traversal follows exactly one reference per level. That's why it's bounded by tree depth.</p></div>
+<p class="qnav"><a href="#q5">← Previous</a><a href="#q7">Next →</a></p></div>
+<div id="q7"><p class="qn">QUESTION 7 OF 9 · <a href="#c6">Why depth stays tiny</a>, <a href="#c5">card 5</a></p><h3>A users table grows from 5 million to 500 million rows. How much slower is <code>WHERE email = ?</code> on a unique index?</h3>
+<div class="opts"><label><input type="radio" name="q7">About 100× slower: 100× more data.</label><label class="ok"><input type="radio" name="q7">Barely slower: about one more tree level.</label><label><input type="radio" name="q7">It doesn't change at all.</label></div>
+<div class="whys"><p>❌ That assumes a linear scan. Depth grows with the logarithm of the row count, not linearly.</p><p class="ok">✅ With hundreds of entries per node, each level multiplies capacity about 100×. One row means no leaf walk either.</p><p>❌ Close, but depth can still grow by a level, which adds one block read per lookup.</p></div>
+<p class="qnav"><a href="#q6">← Previous</a><a href="#q8">Next →</a></p></div>
+<div id="q8"><p class="qn">QUESTION 8 OF 9 · <a href="#c7">Where slowness comes from</a>, <a href="#c8">card 8</a></p><h3><code>WHERE status = 'active'</code> uses an index, matches 200,000 rows, and takes seconds. A teammate wants to rebuild the index. What do you do?</h3>
+<div class="opts"><label><input type="radio" name="q8">Rebuild it; the index has degenerated.</label><label class="ok"><input type="radio" name="q8">Check the plan: expect a range scan and 200,000 table accesses.</label><label><input type="radio" name="q8">Add more memory so the tree fits in cache.</label></div>
+<div class="whys"><p>❌ The myth. The tree part finishes in a few blocks, and a rebuild doesn't help in the long run.</p><p class="ok">✅ Steps 2 and 3 are unbounded. Cut the rows touched or the table fetches, not the tree.</p><p>❌ The tree was never the slow part. 200,000 scattered heap reads are.</p></div>
+<p class="qnav"><a href="#q7">← Previous</a><a href="#q9">Next →</a></p></div>
+<div id="q9"><p class="qn">QUESTION 9 OF 9 · <a href="#c8">Plan operations</a></p><h3>A non-unique column happens to hold exactly one row per value. Which Oracle operation do you predict?</h3>
+<div class="opts"><label><input type="radio" name="q9"><code>INDEX UNIQUE SCAN</code>, since only one row matches.</label><label><input type="radio" name="q9"><code>TABLE ACCESS BY INDEX ROWID</code> alone.</label><label class="ok"><input type="radio" name="q9"><code>INDEX RANGE SCAN</code>.</label></div>
+<div class="whys"><p>❌ That operation needs a unique constraint. Today's data doesn't count.</p><p>❌ That operation only fetches rows. An index scan must find the entries first.</p><p class="ok">✅ Without a constraint, more matches could exist, so the database must check the next entries in the leaf chain.</p></div>
+<p class="qnav"><a href="#q8">← Previous</a></p></div>
+</div></section>
+<section class="card more"><header class="head"><span>🚀</span><div><h2>Go deeper</h2></div></header>
+<details><summary>Where to go next</summary><ul>
+<li><b>Read more:</b> <a href="https://use-the-index-luke.com/sql/where-clause">Chapter 2, The Where Clause</a>: how query wording sets how much index gets scanned.</li>
+<li><b>Use it:</b> <code>EXPLAIN</code> your slowest indexed query; map each operation to steps 1–3.</li>
+<li><b>Learn next:</b> <code>/clarity https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys</code>, which covers multi-column indexes.</li></ul></details>
+<details><summary>Side topics</summary><ul>
+<li><a href="https://use-the-index-luke.com/sql/dml">Chapter 8, Modifying Data</a>: what each index costs on writes.</li>
+<li><a href="https://use-the-index-luke.com/sql/myth-directory/indexes-can-degenerate">Myth: indexes can degenerate</a>: the full case against routine rebuilds.</li>
+<li><a href="https://www.cs.usfca.edu/~galles/visualization/BPlusTree.html">B+ tree simulator</a>: insert keys and watch the tree split and stay balanced.</li></ul></details>
+<p class="note">Source: Markus Winand, Use The Index, Luke, Chapter 1 (intro, Leaf Nodes, B-tree, Slow Indexes). Site promos, newsletter, and book ads skipped. The quiz and "Use it" are my own scenarios.</p></section>
+</main>

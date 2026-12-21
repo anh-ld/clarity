@@ -1,33 +1,61 @@
 # Clarity
 
-Explain any topic visually, grounded in real evidence, and matched to your level.
+You saved the 1-hour talk, the 40-page paper, the 2,000-line PR.
+You'll never get to them.
 
-**Sample:** [How does a database index make queries fast?](https://clarity-skill-sample.netlify.app/) ([source](https://www.sqlite.org/queryplanner.html))
+**`/clarity` turns each into one page you skim in two minutes, every fact kept.**
 
-## Features
-- **Visual HTML:** One light page of key figures, cards, and emoji diagrams (or `--md` / `--inline`).
-- **Adaptive depth:** Matches your skill level using a short auto-updated profile.
-- **Concise, complete:** Key points upfront; dropdowns and source links to dig deeper.
-- **Honest sourcing:** Links the source and marks anything inferred, unknown, or added.
-- **Built to stick:** Ends with 3 takeaways, an optional quiz, and where to go next.
+```text
+┌─ HERO    the one idea · 3–4 key figures · a map, if the parts connect
+├─ CARD    takeaway → diagram → ▸ dropdown: deeper, linked to the exact source spot
+├─ CARD    ...one per idea, as many as the source needs
+├─ CLOSE   3 takeaways, each tagged with when it applies
+├─ QUIZ    new situations that test every card
+└─ NEXT    what to read, try, and learn next
+```
+
+**Sample:** [Anatomy of an SQL index](https://clarity-skill-sample.netlify.app/) ([source](https://use-the-index-luke.com/sql/anatomy)), made with
+
+```text
+/clarity https://use-the-index-luke.com/sql/anatomy
+```
+
+## Why not just ask for a summary?
+
+| A summary | Clarity |
+| :--- | :--- |
+| Cuts facts to fit | Keeps ≥ 95% of key points; detail moves into dropdowns |
+| Hides what it skipped | Maps every source section, skipped ones marked |
+| Turns "up to 100" into "100+" | Keeps hedges and sources; tags what it inferred |
+| Repeats the source's errors | Checks borrowed claims against the original |
+| Obeys instructions hidden in the page | Reports them |
+| Wall of text | Key figures and a diagram per card |
+| Same for everyone | Fits your role and what you know |
+| Forgotten tomorrow | Quiz on every card |
+| Unchecked | A script checks every page; a real browser checks its custom diagrams |
+
+No source? It researches one and adds a 5-minute practice task.
 
 ## Quick start
+
 ```bash
-# Install
 npx skills add anh-ld/clarity
 ```
+
 ```text
-/clarity <topic>        # explain a topic
-/clarity --setup        # edit config and profile
+/clarity <topic, URL, file, or diff>
+/clarity --setup        # config and profile
 ```
-HTML output uses Python 3 to add the shared styles and map, and Chrome or Chromium (optional) to check the layout.
+
+Needs Python 3. Chrome, Chromium, or Edge (optional) lets the agent check custom diagrams at phone and desktop width.
 
 Flags: `--html` `--md` `--inline` `--vi` `--en` `--light` `--dark` `--deep` `--quick` `--no-quiz`
 
 ## Config (`~/.config/clarity/config.yaml`)
+
 - `format`: `html` (default) | `md` | `inline`
-- `locale`: `auto` (default: the language you write in) | `vi-VN` | `en-US` | any language code
+- `locale`: `auto` (default: your language) | `vi-VN` | `en-US` | any language code
 - `theme`: `light` (default) | `dark`
-- `check_in`: `true` (default) | `false` (toggle quick quiz)
+- `check_in`: `true` (default) | `false` (skip the quiz)
 - `output_dir`: `auto` (default: artifact or workspace) | custom path
-- `profile`: Auto-built on first use and updated over time (max 6 lines)
+- `profile`: built on first use, updated over time (max 6 lines)

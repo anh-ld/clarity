@@ -7,7 +7,7 @@ defaults:
   format: html         # html | md | inline
   locale: auto         # auto (the language the user writes in, else their system's) | any language tag
   theme: light         # light | dark
-  check_in: true       # collapsed quiz
+  check_in: true       # quiz section
   output_dir: auto     # auto | /custom/path
 profile:               # <= 6 short lines
   role: ""

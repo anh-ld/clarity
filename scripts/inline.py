@@ -68,9 +68,14 @@ for svg in re.findall(r'<svg\b[^>]*viewBox.*?</svg>', src, re.S):
     if "<text" in svg and min(sizes) < width * 0.045:
         print(f"SMALL LABELS: font-size {min(sizes):g} in a drawing {width:g} wide (use at least {width * 0.05:.0f}, or a narrower viewBox)")
 
-cards = re.sub(r'<section\b[^>]*\bclass="card more"[^>]*>.*?</section>', "", src, flags=re.S)
+cards = re.sub(r'<section\b[^>]*\bclass="card more"[^>]*>.*?</section>|<nav\b.*?</nav>', "", src, flags=re.S)
 for title, body in re.findall(r"<details\b[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>", cards, re.S):
     if count(body) < 50:
         print(f"THIN DROPDOWN, {count(body)} words (go deeper: steps, example, numbers, or counter-argument; ignore if the point is complete): {text(title)}")
+
+if quiz := re.search(r'<section\b[^>]*\bclass="card quiz".*?</section>', src, re.S):
+    tested = set(re.findall(r'href="#(c\d+)"', "".join(re.findall(r'<p class="qn">.*?</p>', quiz[0], re.S))))
+    if untested := [c for c in re.findall(r'<section\b[^>]*\bid="(c\d+)"', src) if c not in tested]:
+        print(f"UNTESTED: no quiz question links {', '.join(untested)} (every card needs one)")
 
 print(f"{count(visible)} visible words. Saved {page}")

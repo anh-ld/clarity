@@ -69,16 +69,25 @@ With the whole source in mind, arrange it top-down before writing:
 ## Page outline
 
 1. **Hero:** title, main idea, source link, and 3–4 key figures, each explained in a card.
-2. **Contents,** past about 6 cards: one line per card, its topic in 2–5 words and the source sections it covers ("§1.8"). Source sections no card covers get a line marked skipped; only filler (ads, intros, off-topic) may be skipped.
-3. **Cards,** as planned.
-4. **Closing:** the main idea and 3 takeaways to act on, labeled by when they apply ("Before you delegate").
-5. **Go deeper:** the last card (below).
+2. **Overview map,** only when the cards are parts of one system, process, or chain and that shape is the point: one diagram whose nodes are the cards, by their names, each linked to its card. Skip it when the cards are separate items (tips, pros and cons) or the cards already walk a timeline.
+3. **Contents,** past about 6 cards, folded by default: one line per card, its topic in 2–5 words and the source sections it covers ("§1.8"). Source sections no card covers get a line marked skipped; only filler (ads, intros, off-topic) may be skipped.
+4. **Cards,** as planned.
+5. **Closing:** the main idea and 3 takeaways to act on, labeled by when they apply ("Before you delegate").
+6. **Quiz** (if `check_in`): its own section (below).
+7. **Go deeper:** the last card (below).
+
+## Quiz
+
+Test everything the page teaches, cards and dropdowns, with as many questions as that takes; no fixed count.
+- **Coverage:** every key point is tested at least once; one question may test several. Each names the cards it tests, and every card gets at least one.
+- **Apply, don't recall:** each is a new situation from the reader's work; they decide or predict.
+- **Options:** 3 or 4, in the page's language: the right one, the tempting wrong one, and other plausible ones; vary where the right one sits. Picking any option reveals why it is right or why it fails.
+- **Order:** follow the cards, so the quiz retraces the page.
 
 ## Go deeper
 
 Every item is a dropdown, in this order:
 - **Practice task:** only when no source was given (below).
-- **Quiz** (if `check_in`): 2–3 situations from the reader's work that no card answered; the reader decides or predicts, not recalls. Each is titled with its question and holds the answer and why, then the tempting wrong answer and why it fails.
 - **Where to go next:** up to 3 picks at the reader's level, links opened first, each saying what the reader gets:
   - **Read more:** the best source, and which part.
   - **Use it:** a tool, or a task in their own work.
@@ -94,14 +103,15 @@ The reader wants to learn the topic, so also:
 
 ## Build and check
 
-1. **HTML:** follow `references/html.md`. **Markdown:** same content and order, Mermaid or compact tables as diagrams, dropdowns as `<details>`, key figures as one bold line. **Inline:** tables or ASCII diagrams, no dropdowns.
+1. **HTML:** follow `references/html.md`. **Markdown:** same content and order, Mermaid or compact tables as diagrams, dropdowns as `<details>`, key figures as one bold line, each quiz answer and its reasons in a `<details>`. **Inline:** tables or ASCII diagrams, no dropdowns, quiz answers after the last question.
 2. Write naturally in the page's language, labels included. Save `clarity-<slug>.<html|md>` in `output_dir` (`auto`: the agent's artifact directory, else the workspace).
-3. **View** every part of the page at 375px and desktop width (HTML: `scripts/view.py`). Fix what is clipped, overlapping, or hard to read in one round; look again only if the layout changed. No browser: say so.
+3. **View, if the HTML has an SVG you drew** (diagram, map): every part at 375px and desktop width with `scripts/view.py`. Fix what is clipped, overlapping, or hard to read in one round; look again only if the layout changed. No browser: say so. Shared components are checked in development, so a page without one skips this.
 4. **Recheck the finished text, after your last edit,** against the source and your plan, putting back anything lost while editing. If you change anything, rerun the script.
 5. Reply with a short summary and the file link.
 
 **Handing off a plan** (plan mode, or another model builds the page): notes, not a draft; the builder writes the page from the source.
-- **Settings:** output path, colors, main idea, the saved source file.
+- **Settings:** output path, colors, main idea, overview map (its nodes and links, or none), the saved source file.
 - **Per card:** takeaway, diagram, dropdown question, and facts with exact figures, hedges, who said it, and source spots.
-- **Quiz, closing, where to go next:** one line each.
+- **Quiz:** one line per question: cards tested, situation, right answer, tempting wrong one.
+- **Closing, where to go next:** one line each.
 - No prose, HTML, or rules from this guide.
