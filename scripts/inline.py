@@ -50,22 +50,29 @@ def sentences(markup):
     return [s for s in re.split(r"(?<=[.!?])(?<![\s.(][A-Za-z]\.)[)\"”’»]*\s+|(?<=[。！？])", text(markup)) if s]
 
 
+def line(markup):
+    """Line of the saved file where this markup starts, so a flag can be fixed without searching."""
+    at = src.find(markup)
+    return src.count("\n", 0, at) + 1 if at >= 0 else "?"
+
+
 # Length rules: sentences may be split, content may never be cut, so there is no limit on cards, dropdowns, or the page.
 prose = re.sub(r"<(style|title|svg)\b.*?</\1>", "", src, flags=re.S)
-for tag, block in re.findall(r"<(p|li|h2|td)\b[^>]*>(.*?)</\1>", prose, re.S):
+for found in re.finditer(r"<(p|li|h2|td)\b[^>]*>(.*?)</\1>", prose, re.S):
+    tag, block = found[1], found[2]
     limit = 15 if tag in ("li", "h2") else 25
     for sentence in sentences(re.sub(r"^<b>.*?</b>", "", block)):
         if count(sentence) > limit:
-            flag(f"LONG, over {limit} words: {sentence}")
+            flag(f"LONG, line {line(found[0])}, over {limit} words: {sentence}")
     if tag in ("p", "td") and len(sentences(block)) > 3:
-        flag(f"WALL, {len(sentences(block))} sentences in one block (split it, or make parallel items a list): {text(block)[:60]}")
+        flag(f"WALL, line {line(found[0])}, {len(sentences(block))} sentences in one block (split it, or make parallel items a list): {text(block)[:60]}")
 
 visible = re.sub(r"<details\b.*?</details>", "", prose, flags=re.S)
 for card in re.findall(r'<section\b[^>]*\bclass="card"[^>]*>.*?</section>', visible, re.S):
     # Only full sentences explain; labels and captions don't count.
     words = sum(count(p) for _, p in re.findall(r"<(p|li|td)\b[^>]*>(.*?)</\1>", card, re.S) if text(p).rstrip("\"'”’»)」』）")[-1:] in tuple(".!?。！？"))
     if words < 25:
-        flag(f"THIN, {words} words of explanation (say why the diagram matters; ignore if the diagram already does): {text(card)[:60]}")
+        flag(f"THIN, line {line(card[:200])}, {words} words of explanation (say why the diagram matters; ignore if the diagram already does): {text(card)[:60]}")
 
 for svg in re.findall(r'<svg\b[^>]*viewBox.*?</svg>', src, re.S):
     if re.match(r'<svg\b[^>]*\bclass="map"', svg):
@@ -84,6 +91,12 @@ cards = re.sub(r'<section\b[^>]*\bclass="card more"[^>]*>.*?</section>|<nav\b.*?
 for title, body in re.findall(r"<details\b[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>", cards, re.S):
     if count(body) < 50:
         flag(f"THIN DROPDOWN, {count(body)} words (go deeper: steps, example, numbers, or counter-argument; ignore if the point is complete): {text(title)}")
+
+full = re.findall(r'<section\b[^>]*\bclass="card"[^>]*\bid="(c\d+)"[^>]*>(.*?)</section>', src, re.S)
+if any("<details" in c for _, c in full):
+    for cid, c in full:
+        if "<details" not in c:
+            flag(f"NO DROPDOWN: {cid} has none (every card gets one)")
 
 if quiz := re.search(r'<section\b[^>]*\bclass="card quiz".*?</section>', src, re.S):
     tested = set(re.findall(r'href="#(c\d+)"', "".join(re.findall(r'<p class="qn">.*?</p>', quiz[0], re.S))))
