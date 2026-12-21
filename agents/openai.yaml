@@ -1,5 +1,0 @@
-interface:
-  display_name: "Clarity"
-  short_description: "Explain a topic as one visual page"
-policy:
-  allow_implicit_invocation: false
