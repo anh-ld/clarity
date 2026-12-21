@@ -1,6 +1,15 @@
-"""Finish a Clarity page: fill in {{base.css}}, {{world.path}}, and {{src}}, then flag text that is too long or too thin.
+"""Finish a Clarity page: fill in {{base.css}}, {{world.path}}, {{src}}, and quiz radios, then flag text that is too long or too thin.
+With no flags left, it screenshots any SVG drawing (view.py).
 Usage: python3 inline.py page.html   (safe to run again after edits)"""
-import html, pathlib, re, sys
+import html, pathlib, re, subprocess, sys
+
+flags = []
+
+
+def flag(message):
+    flags.append(message)
+    print(message)
+
 
 page = pathlib.Path(sys.argv[1])
 src = page.read_text(encoding="utf-8")
@@ -11,9 +20,12 @@ if source := tag and re.search(r'href="([^"#]+)', tag[0]):
     if "?" not in source[1]:
         src = re.sub(r'(href="{{src}})&(amp;)?', r"\1?", src)
     src = src.replace('href="{{src}}', f'href="{source[1]}')
+# Each quiz option gets its radio, named after its question, so the page needs no JavaScript.
+src = re.sub(r'<div id="(q\d+)">.*?(?=<div id="q\d+">|</section>)',
+             lambda q: re.sub(r'(<label\b[^>]*>)(?!<input)', rf'\1<input type="radio" name="{q[1]}">', q[0]), src, flags=re.S)
 # Code samples may show {{...}} on purpose.
 if left := set(re.findall(r"{{[^{}]*}}", re.sub(r"<(code|pre)\b.*?</\1>", "", src, flags=re.S))):
-    print(f"UNFILLED: {', '.join(sorted(left))}. Check the spelling; {{{{src}}}} needs an <a class=\"source\" href=\"...\"> and goes first in a double-quoted href.")
+    flag(f"UNFILLED: {', '.join(sorted(left))}. Check the spelling; {{{{src}}}} needs an <a class=\"source\" href=\"...\"> and goes first in a double-quoted href.")
 page.write_text(src, encoding="utf-8")
 
 
@@ -44,38 +56,41 @@ for tag, block in re.findall(r"<(p|li|h2|td)\b[^>]*>(.*?)</\1>", prose, re.S):
     limit = 15 if tag in ("li", "h2") else 25
     for sentence in sentences(re.sub(r"^<b>.*?</b>", "", block)):
         if count(sentence) > limit:
-            print(f"LONG, over {limit} words: {sentence}")
+            flag(f"LONG, over {limit} words: {sentence}")
     if tag in ("p", "td") and len(sentences(block)) > 3:
-        print(f"WALL, {len(sentences(block))} sentences in one block (split it, or make parallel items a list): {text(block)[:60]}")
+        flag(f"WALL, {len(sentences(block))} sentences in one block (split it, or make parallel items a list): {text(block)[:60]}")
 
 visible = re.sub(r"<details\b.*?</details>", "", prose, flags=re.S)
 for card in re.findall(r'<section\b[^>]*\bclass="card"[^>]*>.*?</section>', visible, re.S):
     # Only full sentences explain; labels and captions don't count.
     words = sum(count(p) for _, p in re.findall(r"<(p|li|td)\b[^>]*>(.*?)</\1>", card, re.S) if text(p).rstrip("\"'”’»)」』）")[-1:] in tuple(".!?。！？"))
     if words < 25:
-        print(f"THIN, {words} words of explanation (say why the diagram matters; ignore if the diagram already does): {text(card)[:60]}")
+        flag(f"THIN, {words} words of explanation (say why the diagram matters; ignore if the diagram already does): {text(card)[:60]}")
 
 for svg in re.findall(r'<svg\b[^>]*viewBox.*?</svg>', src, re.S):
     if re.match(r'<svg\b[^>]*\bclass="map"', svg):
         continue
     box = re.search(r'viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)', svg)
     if not box:
-        print(f"BAD VIEWBOX: {svg[:80]}")
+        flag(f"BAD VIEWBOX: {svg[:80]}")
         continue
     width = float(box[1])
     sizes = [float(n) for n in re.findall(r'font-size[=:]\s*"?([\d.]+)', svg)] or [22]  # 22 is the base.css default
     # A phone shows the drawing about 315px wide, so 4.5% of its width is about 14px.
     if "<text" in svg and min(sizes) < width * 0.045:
-        print(f"SMALL LABELS: font-size {min(sizes):g} in a drawing {width:g} wide (use at least {width * 0.05:.0f}, or a narrower viewBox)")
+        flag(f"SMALL LABELS: font-size {min(sizes):g} in a drawing {width:g} wide (use at least {width * 0.05:.0f}, or a narrower viewBox)")
 
 cards = re.sub(r'<section\b[^>]*\bclass="card more"[^>]*>.*?</section>|<nav\b.*?</nav>', "", src, flags=re.S)
 for title, body in re.findall(r"<details\b[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>", cards, re.S):
     if count(body) < 50:
-        print(f"THIN DROPDOWN, {count(body)} words (go deeper: steps, example, numbers, or counter-argument; ignore if the point is complete): {text(title)}")
+        flag(f"THIN DROPDOWN, {count(body)} words (go deeper: steps, example, numbers, or counter-argument; ignore if the point is complete): {text(title)}")
 
 if quiz := re.search(r'<section\b[^>]*\bclass="card quiz".*?</section>', src, re.S):
     tested = set(re.findall(r'href="#(c\d+)"', "".join(re.findall(r'<p class="qn">.*?</p>', quiz[0], re.S))))
     if untested := [c for c in re.findall(r'<section\b[^>]*\bid="(c\d+)"', src) if c not in tested]:
-        print(f"UNTESTED: no quiz question links {', '.join(untested)} (every card needs one)")
+        flag(f"UNTESTED: no quiz question links {', '.join(untested)} (every card needs one)")
 
-print(f"{count(visible)} visible words. Saved {page}")
+print(f"{count(visible)} visible words. Saved {page}", flush=True)
+# THIN flags may be fine as they are, so only the others hold the screenshot back.
+if not [f for f in flags if not f.startswith("THIN")] and re.search(r"<svg\b[^>]*\bviewBox", src):
+    subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("view.py")), str(page)])

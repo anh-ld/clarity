@@ -107,8 +107,8 @@ The reader wants to learn the topic, so also:
 
 1. **HTML:** follow `references/html.md`. **Markdown:** same content and order, Mermaid or compact tables as diagrams, dropdowns as `<details>`, key figures as one bold line, each quiz answer and its reasons in a `<details>`. **Inline:** tables or ASCII diagrams, no dropdowns, quiz answers after the last question.
 2. Write naturally in the page's language, labels included. Save `clarity-<slug>.<html|md>` in `output_dir` (`auto`: the agent's artifact directory, else the workspace).
-3. **View, if the HTML has an SVG you drew** (diagram, map): every part at 375px and desktop width with `scripts/view.py`. Fix what is clipped, overlapping, or hard to read in one round; look again only if the layout changed. No browser: say so. A page without one skips this.
-4. **Recheck the finished text, after your last edit,** against the source and your plan, putting back anything lost while editing. If you change anything, rerun the script.
+3. **View, if the HTML has an SVG you drew** (diagram, map): the script screenshots each at 375px and desktop width. Fix what is clipped, overlapping, or hard to read in one round; look again only if the layout changed. No browser: say so. A page without one skips this.
+4. **Recheck the finished text, after your last edit,** against the source and your plan, putting back anything lost while editing. Work from what you wrote and edited; don't read the page file back (it now holds the CSS). If you change anything, rerun the script.
 5. Reply with a short summary and the file link.
 
 **Handing off a plan** (plan mode, or another model builds the page): notes, not a draft; the builder writes the page from the source.
