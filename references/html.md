@@ -24,7 +24,7 @@ diagram, text
 </main>
 ```
 
-Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the `.source` link) and flags long sentences, walls of text, and thin cards. Fix every flag in one round, as edits sent together (never resend the whole page), then run it once more. Fix a flag by splitting a sentence or paragraph, turning parallel items into a list, or moving detail to the dropdown, never by dropping content.
+Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the `.source` link) and flags long sentences, walls of text, thin cards, broken quiz questions, dead `#` links, and anything loaded from outside the page. Fix every flag in one round, as edits sent together (never resend the whole page), then run it once more. Fix a flag by splitting a sentence or paragraph, turning parallel items into a list, or moving detail to the dropdown, never by dropping content.
 
 Once only THIN flags (or none) are left, the script screenshots every SVG you drew, in its real place on the page, and prints the image paths: open them all at once. Each image holds up to 5 drawings: phones at a true 375px on top, desktops below, both read left to right. To view again without the checks, run `python3 <skill-dir>/scripts/view.py <file>`. Don't screenshot with `--window-size=375`: Chrome lays the page out wider and crops it, which looks like overflow.
 

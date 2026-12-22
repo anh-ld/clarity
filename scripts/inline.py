@@ -1,4 +1,5 @@
-"""Finish a Clarity page: fill in {{base.css}}, {{world.path}}, {{src}}, and quiz radios, then flag text that is too long or too thin.
+"""Finish a Clarity page: fill in {{base.css}}, {{world.path}}, {{src}}, and quiz radios, then flag text that is too long or too thin,
+broken quiz questions, dead links, and outside files.
 With no flags left, it screenshots any SVG drawing (view.py).
 Usage: python3 inline.py page.html   (safe to run again after edits)"""
 import html, pathlib, re, subprocess, sys
@@ -110,6 +111,10 @@ if quiz := re.search(r'<section\b[^>]*\bclass="card quiz".*?</section>', src, re
         reasons = len(re.findall(r"<p\b", whys[1])) if whys else 0
         if not 3 <= options <= 4 or reasons != options:
             flag(f"QUIZ {qid}: {options} options, {reasons} reasons (3 or 4 options, one reason each, same order)")
+        right = [[bool(re.search(r'class="[^"]*\bok\b', t)) for t in re.findall(rf"<{name}\b[^>]*>", part)]
+                 for name, part in (("label", q), ("p", whys[1] if whys else ""))]
+        if sum(right[0]) != 1 or right[0] != right[1]:
+            flag(f"QUIZ {qid}: mark exactly one option class=\"ok\", and the reason in the same position")
         links = re.findall(r'href="#(q\d+)"', "".join(re.findall(r'<p class="qnav">.*?</p>', q, re.S)))
         expected = [f"q{j}" for j in (i - 1, i + 1) if 1 <= j <= len(questions)]
         if qid != f"q{i}" or links != expected:
@@ -118,6 +123,12 @@ if quiz := re.search(r'<section\b[^>]*\bclass="card quiz".*?</section>', src, re
             numbers = re.findall(r"\d+", text(qn[1]).split("·")[0])[:2]
             if len(numbers) == 2 and numbers != [str(i), str(len(questions))]:
                 flag(f"QUIZ {qid}: .qn says {' of '.join(numbers)}, should be {i} of {len(questions)}")
+
+ids = set(re.findall(r'\bid="([^"]+)"', src))
+if dead := sorted({h for h in re.findall(r'href="#([^"]+)"', src) if h not in ids}):
+    flag(f"DEAD LINK: nothing on the page has id {', '.join(dead)}")
+if outside := re.findall(r'<script\b[^>]*>|<(?:img|iframe|link|source|video|audio)\b[^>]*(?:src|href)="(?:https?:)?//[^>]*>|@import[^;]*;|url\(["\']?(?:https?:)?//[^)]*\)', src):
+    flag(f"NOT SELF-CONTAINED: remove {', '.join(o[:80] for o in outside)} (no JavaScript, no outside files)")
 
 print(f"{count(visible)} visible words. Saved {page}", flush=True)
 # THIN flags may be fine as they are, so only the others hold the screenshot back.
