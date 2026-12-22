@@ -3,7 +3,7 @@
 You saved the 1-hour talk, the 40-page paper, the 2,000-line PR.
 You'll never get to them.
 
-**`/clarity` turns each into one page you skim in two minutes, every fact kept.**
+**`/clarity` turns each into one page you skim in two minutes, with at least 95% of the key points kept.**
 
 ```text
 ┌─ HERO    the one idea · 3–4 key figures · a map, if the parts connect
@@ -36,7 +36,7 @@ You'll never get to them.
 | Wall of text | Key figures and a diagram per card |
 | Same for everyone | Fits your role and what you know |
 | Forgotten tomorrow | Quiz on every card |
-| Unchecked | A script checks every page; a real browser checks its custom diagrams |
+| Unchecked | A script checks every HTML page; a real browser checks its custom diagrams |
 
 No source? It researches one and adds a 5-minute practice task.
 
