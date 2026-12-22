@@ -48,15 +48,17 @@ Explain anything so the reader gets it fast, remembers it, and can dig deeper. W
 
 ## Plan the page
 
-With the whole source in mind, arrange it top-down before writing:
-1. Privately list every key point with its context.
-2. Pick **one main idea** the reader could repeat to a friend.
-3. Group the points into cards: one idea each, as many cards as the points need, never a fixed number or length. Order them as the reader would ask; the second card at the latest answers the title.
-4. Give each point its home (rule 2).
+With the whole source in mind, plan before writing:
+1. Privately list every key point with its context. This list is the 95% check.
+2. **Set the start and the end:** what this reader already knows about the topic, and the explanation they should be able to give a friend afterwards, in a few plain sentences. Its core is the **one main idea**.
+3. **Build the path between them:** the questions this reader would ask, in order, each answerable from what came before. Each becomes a card: one idea each, as many cards as needed, never a fixed number or length. The second card at the latest answers the title.
+4. **Give every listed point one home** (rule 2): the card text if the path needs it; otherwise the closest card's dropdown, or its own card if it is a separate idea. Keep points that don't fit the path.
+5. Check the plan against the list.
 
 ## Write each card
 
 - **Heading:** the takeaway, literally true.
+- **Connected:** start from what the reader has by then, and say how this card connects to or differs from earlier ones.
 - **Diagram and text:** the diagram shows what; short text says why, what it means, or what is surprising.
 - **Modular text:** paragraphs <= 3 sentences, each opening with its point; three or more parallel items become a list, table, or diagram.
 - **Sentences:** <= 25 words, <= 15 in bullets, counted in English words (Vietnamese: about 1.4 syllables per word). Draft within this; splitting later costs a rewrite.
@@ -71,7 +73,7 @@ With the whole source in mind, arrange it top-down before writing:
 ## Page outline
 
 1. **Hero:** title, main idea, source link, and 3–4 key figures, each explained in a card.
-2. **Overview map,** only when the cards are parts of one system, process, or chain and that shape is the point: one diagram whose nodes are the cards, by their names, each linked to its card. Skip it when the cards are separate items (tips, pros and cons) or the cards already walk a timeline.
+2. **Overview map,** only when the topic is one system, process, or chain and that shape is the point: one diagram of the explanation from the plan. Its nodes are the steps or parts, not the card titles; each links to the card that explains it. Skip it when the cards are separate items (tips, pros and cons) or the cards already walk a timeline.
 3. **Contents,** past about 6 cards, folded by default: one line per card, its topic in 2–5 words and the source sections it covers ("§1.8"). Source sections no card covers get a line marked skipped; only filler (ads, intros, off-topic) may be skipped.
 4. **Cards,** as planned.
 5. **Closing:** the main idea and 3 takeaways to act on, labeled by when they apply ("Before you delegate").
@@ -108,11 +110,11 @@ The reader wants to learn the topic, so also:
 1. **HTML:** follow `references/html.md`. **Markdown:** same content and order, Mermaid or compact tables as diagrams, dropdowns as `<details>`, key figures as one bold line, each quiz answer and its reasons in a `<details>`. **Inline:** tables or ASCII diagrams, no dropdowns, quiz answers after the last question.
 2. Write naturally in the page's language, labels included. Save `clarity-<slug>.<html|md>` in `output_dir` (`auto`: the agent's artifact directory, else the workspace).
 3. **View, if the HTML has an SVG you drew** (diagram, map): the script screenshots each at 375px and desktop width. Fix what is clipped, overlapping, or hard to read in one round; look again only if the layout changed. No browser: say so. A page without one skips this.
-4. **Recheck the finished text, after your last edit,** against the source and your plan, putting back anything lost while editing. Work from what you wrote and edited; don't read the page file back (it now holds the CSS). If you change anything, rerun the script.
+4. **Recheck the finished text, after your last edit,** against the source and your plan, putting back anything lost while editing. Then read it as this reader: could they now give the explanation from the plan? Fix the spot where they would get lost. Work from what you wrote and edited; don't read the page file back (it now holds the CSS). If you change anything, rerun the script.
 5. Reply with a short summary and the file link.
 
 **Handing off a plan** (plan mode, or another model builds the page): notes, not a draft; the builder writes the page from the source.
-- **Settings:** output path, colors, main idea, overview map (its nodes and links, or none), the saved source file.
+- **Settings:** output path, colors, what the reader already knows, the explanation they should be able to give, main idea, overview map (its nodes and links, or none), the saved source file.
 - **Per card:** takeaway, diagram, dropdown question, and facts with exact figures, hedges, who said it, and source spots.
 - **Quiz:** one line per question: cards tested, situation, right answer, tempting wrong one.
 - **Closing, where to go next:** one line each.
