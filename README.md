@@ -14,10 +14,14 @@ You'll never get to them.
 └─ NEXT    what to read, try, and learn next
 ```
 
-**Sample:** [Anatomy of an SQL index](https://clarity-skill-sample.netlify.app/) ([source](https://use-the-index-luke.com/sql/anatomy)), made with
+**Samples:**
+
+- [Anatomy of an SQL index](https://clarity-skill-sample.netlify.app/) ([source](https://use-the-index-luke.com/sql/anatomy))
+- [How random forests really work](https://clarity-skill-sample-2.netlify.app/), in Vietnamese, for a developer new to machine learning ([source](https://www.kaggle.com/code/jhoward/how-random-forests-really-work))
 
 ```text
 /clarity https://use-the-index-luke.com/sql/anatomy
+/clarity https://www.kaggle.com/code/jhoward/how-random-forests-really-work --vi
 ```
 
 ## Why not just ask for a summary?
