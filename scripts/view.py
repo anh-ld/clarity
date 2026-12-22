@@ -2,10 +2,14 @@
 Usage: python3 view.py page.html   (saves one image per 5 drawings: phones on top, desktops below, both left to right)"""
 import pathlib, re, shutil, subprocess, sys, tempfile
 
+sys.stdout.reconfigure(encoding="utf-8")
 page = pathlib.Path(sys.argv[1]).resolve(strict=True)
-names = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge")
+names = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge", "msedge")
 apps = ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
-        r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe")
 chrome = next(filter(None, map(shutil.which, names + apps)), None)
 if not chrome:
     sys.exit("No Chrome found. Use your own browser tool at 375px and 1280px, or say you didn't view the page.")
