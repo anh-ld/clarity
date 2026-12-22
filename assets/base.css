@@ -1,12 +1,41 @@
 *{box-sizing:border-box}
-:root{--card:#fff;--ld:.46;--good:#12924f;--bad:#d8402f;--pop:var(--b);
---main:oklch(from var(--a) .45 min(c,.16) h);--deep:oklch(from var(--a) var(--ld) min(c,.14) h);--edge:oklch(from var(--a) .88 min(c,.05) h);
---bg:oklch(from var(--a) .965 .003 h);--tint:oklch(from var(--a) .94 min(c,.04) h);--soft:oklch(from var(--a) .965 .003 h);--text:oklch(from var(--a) .2 .012 h);--muted:oklch(from var(--a) .45 .01 h);--line:oklch(from var(--a) .9 .005 h)}
-[data-theme=dark]{--ld:.82;--pop:oklch(from var(--b) .78 min(c,.14) h);--card:oklch(from var(--a) .23 .01 h);--edge:oklch(from var(--a) .45 min(c,.06) h);
---bg:oklch(from var(--a) .17 .008 h);--tint:oklch(from var(--a) .29 min(c,.05) h);--soft:oklch(from var(--a) .29 .01 h);--text:oklch(from var(--a) .95 .005 h);--muted:oklch(from var(--a) .77 .01 h);--line:oklch(from var(--a) .36 .01 h)}
-.good{--deep:oklch(from var(--good) var(--ld) c h)}.bad{--deep:oklch(from var(--bad) var(--ld) min(c,.16) h)}
+
+/* Colors: --a is the main color, --b the contrast; dark mode overrides below */
+:root{
+  --card:#fff;
+  --ld:.46;
+  --good:#12924f;
+  --bad:#d8402f;
+  --pop:var(--b);
+  --main:oklch(from var(--a) .45 min(c,.16) h);
+  --deep:oklch(from var(--a) var(--ld) min(c,.14) h);
+  --edge:oklch(from var(--a) .88 min(c,.05) h);
+  --bg:oklch(from var(--a) .965 .003 h);
+  --tint:oklch(from var(--a) .94 min(c,.04) h);
+  --soft:var(--bg);
+  --text:oklch(from var(--a) .2 .012 h);
+  --muted:oklch(from var(--a) .45 .01 h);
+  --line:oklch(from var(--a) .9 .005 h)
+}
+[data-theme=dark]{
+  --ld:.82;
+  --pop:oklch(from var(--b) .78 min(c,.14) h);
+  --card:oklch(from var(--a) .23 .01 h);
+  --edge:oklch(from var(--a) .45 min(c,.06) h);
+  --bg:oklch(from var(--a) .17 .008 h);
+  --tint:oklch(from var(--a) .29 min(c,.05) h);
+  --soft:oklch(from var(--a) .29 .01 h);
+  --text:oklch(from var(--a) .95 .005 h);
+  --muted:oklch(from var(--a) .77 .01 h);
+  --line:oklch(from var(--a) .36 .01 h)
+}
+.good{--deep:oklch(from var(--good) var(--ld) c h)}
+.bad{--deep:oklch(from var(--bad) var(--ld) min(c,.16) h)}
+
+/* Page and text */
 body{margin:0;overflow-wrap:break-word;padding:clamp(28px,5vw,48px) 16px 64px;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-.page{max-width:896px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+.page,.hero,.card{display:grid;grid-template-columns:minmax(0,1fr)}
+.page{max-width:896px;margin:0 auto;gap:32px}
 h1,h2,h3,p,figure,ul,ol{margin:0}
 h1,h2,h3{text-wrap:balance;line-height:1.25}
 h1{font-size:clamp(32px,6vw,50px);font-weight:800;letter-spacing:-.03em;line-height:1.15}
@@ -15,29 +44,38 @@ h3{font-size:17px}
 p,li{text-wrap:pretty}
 ul,ol{padding-left:20px;display:grid;gap:8px}
 a{color:inherit}
+
+/* Backgrounds */
 .tiles>*,.flow li,.stack li,figure{background:var(--soft)}
 .stats>*{background:var(--tint);color:var(--deep)}
 .anchor{background:var(--main);color:#fff}
-.card{border-radius:24px;background:var(--card);box-shadow:0 1px 2px #0000000d}
-.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;justify-items:center;text-align:center}
+
+/* Cards */
+.card{gap:20px;padding:clamp(20px,4vw,32px);scroll-margin-top:16px;border-radius:24px;background:var(--card);box-shadow:0 1px 2px #0000000d}
+
+/* Hero: title, source link, key figures */
+.hero{gap:16px;justify-items:center;text-align:center}
 .hero>p{max-width:42em;font-size:clamp(17px,2.4vw,20px);color:var(--muted)}
 .source{padding:8px 16px;border-radius:99px;background:var(--card);font-size:14px;color:var(--muted);text-decoration:none}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;width:100%;margin-top:8px}
 .stats>*{padding:18px 14px;border-radius:20px;font-size:14px;line-height:1.4}
 .stats b{display:block;margin:4px 0;text-wrap:balance;font-size:clamp(28px,4.5vw,36px);font-weight:800;line-height:1.1;letter-spacing:-.02em}
 @media(max-width:500px){.stats>:last-child:nth-child(odd){grid-column:1/-1}}
-.card{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;scroll-margin-top:16px}
+
+/* Contents list */
 .toc ol{list-style:none;padding:0;display:block;columns:2 300px;column-gap:40px;counter-reset:t}
 .toc li{break-inside:avoid;counter-increment:t}
 .toc a{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--line);text-decoration:none;font-size:15px;line-height:1.4}
 .toc a::before{content:counter(t);color:var(--deep);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .toc b{font-weight:600}.toc a:hover b{color:var(--deep)}
 .toc span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.card{padding:clamp(20px,4vw,32px)}
+
+/* Card header and emoji */
 .head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-.head>span{font-size:36px;line-height:1.1}
 .head p{margin-top:2px;font-size:15px;color:var(--muted)}
-.emoji{font-size:36px;line-height:1.1}
+.head>span,.emoji{font-size:36px;line-height:1.1}
+
+/* Diagrams: tiles, columns, flow, scale, versus, figures, maps */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .tiles:has(>:nth-child(3):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 .tiles>*{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:18px;border-radius:18px}
@@ -76,6 +114,8 @@ figcaption{margin-top:10px;font-size:14px;color:var(--muted);text-align:center}
 .keys{list-style:none;padding:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:15px}
 .keys li{display:flex;gap:8px}
 .keys b{min-width:20px;color:var(--deep)}
+
+/* Dropdowns, tables, code */
 details{padding-top:14px;border-top:1px solid var(--line);font-size:15px;overflow-x:auto}
 details+details{margin-top:-6px}
 details>*+*{margin-top:10px}
@@ -87,10 +127,14 @@ td,th{padding:8px 10px 8px 0;text-align:left;vertical-align:top;border-bottom:1p
 code{padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--text) 7%,var(--card));font-size:.88em}
 pre{overflow-x:auto;font-size:13px;line-height:1.5}
 pre code{padding:0;background:none}
+
+/* Closing box and notes */
 .anchor{display:grid;gap:14px;padding:clamp(24px,5vw,40px);border-radius:24px}
 .anchor code{background:#0003}
 .anchor h2{font-size:clamp(22px,3.6vw,30px);text-align:center}
 .note{font-size:14px;color:var(--muted)}
+
+/* Quiz: one slide per question, answers shown with :has(), no JavaScript */
 .deck{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:32px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .deck::-webkit-scrollbar{display:none}
 .deck>*{scroll-snap-align:start;scroll-margin-top:24px;display:grid;align-content:start;gap:14px}
@@ -111,7 +155,12 @@ pre code{padding:0;background:none}
 .deck>:has(:checked) .opts .ok::before{content:"✓";background:var(--good);color:#fff}
 .whys{display:grid;gap:8px}
 .whys>*{display:none;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.5}
-.deck>:has(:checked) .whys>.ok,.deck>:has(.opts>:nth-child(1) :checked) .whys>:nth-child(1),.deck>:has(.opts>:nth-child(2) :checked) .whys>:nth-child(2),.deck>:has(.opts>:nth-child(3) :checked) .whys>:nth-child(3),.deck>:has(.opts>:nth-child(4) :checked) .whys>:nth-child(4){display:block}
+/* Show the right reason and the picked one. CSS can't match by position, so each of the 4 allowed options is listed. */
+.deck>:has(:checked) .whys>.ok,
+.deck>:has(.opts>:nth-child(1) :checked) .whys>:nth-child(1),
+.deck>:has(.opts>:nth-child(2) :checked) .whys>:nth-child(2),
+.deck>:has(.opts>:nth-child(3) :checked) .whys>:nth-child(3),
+.deck>:has(.opts>:nth-child(4) :checked) .whys>:nth-child(4){display:block}
 .qnav{display:flex;justify-content:space-between;gap:12px;padding-top:4px;font-size:14px;font-weight:650}
 .qnav a{color:var(--deep);text-decoration:none}
 .qnav a:last-child{margin-left:auto}
