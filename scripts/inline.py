@@ -4,6 +4,8 @@ With no flags left, it screenshots any SVG drawing (view.py).
 Usage: python3 inline.py page.html   (safe to run again after edits)"""
 import html, pathlib, re, subprocess, sys
 
+# Piped output on Windows is not UTF-8 by default, so printing Vietnamese or Chinese would crash.
+sys.stdout.reconfigure(encoding="utf-8")
 flags = []
 
 
@@ -51,29 +53,34 @@ def sentences(markup):
     return [s for s in re.split(r"(?<=[.!?])(?<![\s.(][A-Za-z]\.)[)\"”’»]*\s+|(?<=[。！？])", text(markup)) if s]
 
 
-def line(markup):
-    """Line of the saved file where this markup starts, so a flag can be fixed without searching."""
-    at = src.find(markup)
-    return src.count("\n", 0, at) + 1 if at >= 0 else "?"
+def blank(pattern, markup):
+    """Replace each match with spaces, so positions still match the saved file."""
+    return re.sub(pattern, lambda m: re.sub(r"[^\n]", " ", m[0]), markup, flags=re.S)
+
+
+def line(found):
+    """Line of the saved file where this match starts, so a flag can be fixed without searching."""
+    return src.count("\n", 0, found.start()) + 1
 
 
 # Length rules: sentences may be split, content may never be cut, so there is no limit on cards, dropdowns, or the page.
-prose = re.sub(r"<(style|title|svg)\b.*?</\1>", "", src, flags=re.S)
+prose = blank(r"<(style|title|svg)\b.*?</\1>", src)
 for found in re.finditer(r"<(p|li|h2|td)\b[^>]*>(.*?)</\1>", prose, re.S):
     tag, block = found[1], found[2]
     limit = 15 if tag in ("li", "h2") else 25
     for sentence in sentences(re.sub(r"^<b>.*?</b>", "", block)):
         if count(sentence) > limit:
-            flag(f"LONG, line {line(found[0])}, over {limit} words: {sentence}")
+            flag(f"LONG, line {line(found)}, over {limit} words: {sentence}")
     if tag in ("p", "td") and len(sentences(block)) > 3:
-        flag(f"WALL, line {line(found[0])}, {len(sentences(block))} sentences in one block (split it, or make parallel items a list): {text(block)[:60]}")
+        flag(f"WALL, line {line(found)}, {len(sentences(block))} sentences in one block (split it, or make parallel items a list): {text(block)[:60]}")
 
-visible = re.sub(r"<details\b.*?</details>", "", prose, flags=re.S)
-for card in re.findall(r'<section\b[^>]*\bclass="card"[^>]*>.*?</section>', visible, re.S):
+visible = blank(r"<details\b.*?</details>", prose)
+for found in re.finditer(r'<section\b[^>]*\bclass="card"[^>]*>.*?</section>', visible, re.S):
+    card = found[0]
     # Only full sentences explain; labels and captions don't count.
     words = sum(count(p) for _, p in re.findall(r"<(p|li|td)\b[^>]*>(.*?)</\1>", card, re.S) if text(p).rstrip("\"'”’»)」』）")[-1:] in tuple(".!?。！？"))
     if words < 25:
-        flag(f"THIN, line {line(card[:200])}, {words} words of explanation (say why the diagram matters; ignore if the diagram already does): {text(card)[:60]}")
+        flag(f"THIN, line {line(found)}, {words} words of explanation (say why the diagram matters; ignore if the diagram already does): {text(card)[:60]}")
 
 for svg in re.findall(r'<svg\b[^>]*viewBox.*?</svg>', src, re.S):
     if re.match(r'<svg\b[^>]*\bclass="map"', svg):
@@ -83,7 +90,8 @@ for svg in re.findall(r'<svg\b[^>]*viewBox.*?</svg>', src, re.S):
         flag(f"BAD VIEWBOX: {svg[:80]}")
         continue
     width = float(box[1])
-    sizes = [float(n) for n in re.findall(r'font-size[=:]\s*"?([\d.]+)', svg)] or [22]  # 22 is the base.css default
+    # Relative sizes (em, rem, %) say nothing about the drawing's own units.
+    sizes = [float(n) for n in re.findall(r'font-size[=:]\s*"?([\d.]+)(?![\d.]|r?em|%)', svg)] or [22]  # 22 is the base.css default
     # A phone shows the drawing about 315px wide, so 4.5% of its width is about 14px.
     if "<text" in svg and min(sizes) < width * 0.045:
         flag(f"SMALL LABELS: font-size {min(sizes):g} in a drawing {width:g} wide (use at least {width * 0.05:.0f}, or a narrower viewBox)")
@@ -93,7 +101,7 @@ for title, body in re.findall(r"<details\b[^>]*>\s*<summary>(.*?)</summary>(.*?)
     if count(body) < 50:
         flag(f"THIN DROPDOWN, {count(body)} words (go deeper: steps, example, numbers, or counter-argument; ignore if the point is complete): {text(title)}")
 
-full = re.findall(r'<section\b[^>]*\bclass="card"[^>]*\bid="(c\d+)"[^>]*>(.*?)</section>', src, re.S)
+full = re.findall(r'<section\b(?=[^>]*\bclass="card")[^>]*\bid="(c\d+)"[^>]*>(.*?)</section>', src, re.S)
 if any("<details" in c for _, c in full):
     for cid, c in full:
         if "<details" not in c:
