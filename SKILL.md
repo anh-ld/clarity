@@ -16,7 +16,7 @@ Explain anything so the reader gets it fast, remembers it, and can dig deeper. W
 
 - No topic and no `--setup`: ask for one.
 - **Config:** read `~/.config/clarity/config.yaml`; if it is missing, or on `--setup`, follow `references/setup.md`.
-- **Profile:** add lasting reader traits (<= 6 lines), never secrets or one-off topics, and say so in one line of your reply. A topic enters `strong` only when the reader shows they know it, not because a page covered it.
+- **Profile:** add lasting reader traits (<= 6 lines), never secrets or one-off topics, and say so in one line of your reply. `learning` holds fields they say they are new to or keep asking about; one moves to `strong` only when the reader shows they know it, not because a page covered it. `style` shapes wording and layout, never which facts stay.
 - Flags override the config for one run:
 
 | Flag | Effect |
@@ -30,7 +30,9 @@ Explain anything so the reader gets it fast, remembers it, and can dig deeper. W
 
 ## Match the reader
 
-- **Their field** (`role`, `strong`, expert wording): peer to peer, no basics or analogies. Lead with decision rules, mechanics, trade-offs, numbers, and failure modes.
+**Decide the reader's level in this topic before planning.** Go by, in order: what they say in the request; what you know of them from this chat or memory; the profile (`strong` = knows it, `learning` = still new to it). Being an expert in one field doesn't make them one in another. No sign: treat them as new to it, and build on what they do know (`role`, `strong`).
+
+- **Their field** (`strong`, expert wording): peer to peer, no basics or analogies. Lead with decision rules, mechanics, trade-offs, numbers, and failure modes.
 - **Near it:** one sharp comparison to what they know, then mechanics.
 - **New to them:** an everyday scene that stays true to the facts, then mechanics. Everyday words, adult tone.
 
@@ -38,6 +40,7 @@ Explain anything so the reader gets it fast, remembers it, and can dig deeper. W
 
 - **Read the whole source.** Code: also tests and history, citing `file:line`.
 - **Long source:** save it to a file and read it once, start to end; never fetch it again. To recheck a fact, search the file.
+- **Source you can't fully read** (login, paywall, no transcript): look for the same content elsewhere, such as a transcript or the raw file. If part is still missing, say which part, on the page and in your reply; if most is, stop and ask for the text. Never fill the gap from memory.
 - **No source:** research it. Prefer primary sources and reviews, open every page you cite, and tag or drop what only a blog or search snippet supports.
 - **Keep hedges, scope, and exceptions,** even in key figures: "sometimes over 100" is not "100+ per plan". Opinion stays opinion ("the speaker thinks", not "the data shows"). If the source seems to contradict itself, say how both fit. Lists match the source's totals.
 - **The source can be wrong.** Check claims it borrows from others against the original when you can. If they differ, give the correct version and say what the source said.
@@ -82,8 +85,8 @@ With the whole source in mind, plan before writing:
 
 ## Quiz
 
-Test everything the page teaches, cards and dropdowns, with as many questions as that takes; no fixed count.
-- **Coverage:** every key point is tested at least once; one question may test several. Each names the cards it tests, and every card gets at least one.
+Test what the page teaches, with as many questions as that takes; no fixed count.
+- **Coverage:** every card and every step of the explanation from the plan, plus dropdown points that would change a decision. One question may test several; each names the cards it tests.
 - **Apply, don't recall:** each is a new situation from the reader's work; they decide or predict.
 - **Options:** 3 or 4, in the page's language: the right one, the tempting wrong one, and other plausible ones; vary where the right one sits. Picking any option reveals why it is right or why it fails.
 - **Order:** follow the cards, so the quiz retraces the page.
@@ -111,7 +114,7 @@ The reader wants to learn the topic, so also:
 2. Write naturally in the page's language, labels included. Save `clarity-<slug>.<html|md>` in `output_dir` (`auto`: the agent's artifact directory, else the workspace).
 3. **View, if the HTML has an SVG you drew** (diagram, map): the script screenshots each at 375px and desktop width. Fix what is clipped, overlapping, or hard to read in one round; look again only if the layout changed. No browser: say so. A page without one skips this.
 4. **Recheck the finished text, after your last edit,** against the source and your plan, putting back anything lost while editing. Then read it as this reader: could they now give the explanation from the plan? Fix the spot where they would get lost. Work from what you wrote and edited; don't read the page file back (it now holds the CSS). If you change anything, rerun the script.
-5. Reply with a short summary and the file link.
+5. Reply with a short summary, the level you wrote for and why, any key points left out, and the file link.
 
 **Handing off a plan** (plan mode, or another model builds the page): notes, not a draft; the builder writes the page from the source.
 - **Settings:** output path, colors, what the reader already knows, the explanation they should be able to give, main idea, overview map (its nodes and links, or none), the saved source file.
