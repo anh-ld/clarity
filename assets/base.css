@@ -89,6 +89,8 @@ a{color:inherit}
 .flow li{position:relative;overflow-wrap:anywhere;display:grid;grid-template-columns:28px auto minmax(0,1fr);gap:10px;align-items:center;padding:7px 12px;border-radius:16px;font-size:13px;line-height:1.35;color:var(--muted)}
 .flow .emoji{font-size:22px}
 .flow b{font-size:15px;color:var(--text)}
+.flow li>a:only-child{grid-column:1/-1;justify-self:stretch;display:grid;grid-template-columns:subgrid;gap:inherit;align-items:inherit;justify-items:inherit;text-decoration:none}
+.flow a:hover b{color:var(--deep)}
 .flow li+li::before{content:"↓";position:absolute;top:-21px;left:18px;font-size:15px;line-height:20px;font-weight:800;color:var(--deep)}
 @media(min-width:900px){.flow{grid-auto-flow:column;gap:26px}
 .flow li{grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:4px;padding:14px 6px;text-align:center}
