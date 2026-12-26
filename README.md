@@ -16,8 +16,9 @@ You'll never get to them.
 
 **Samples:**
 
-- [Anatomy of an SQL index](https://clarity-skill-sample.netlify.app/) ([source](https://use-the-index-luke.com/sql/anatomy))
-- [How random forests really work](https://clarity-skill-sample-2.netlify.app/), in Vietnamese, for a developer new to machine learning ([source](https://www.kaggle.com/code/jhoward/how-random-forests-really-work))
+- [Anatomy of an SQL index - en-US](https://clarity-skill-sample.netlify.app/) ([source](https://use-the-index-luke.com/sql/anatomy))
+- [How random forests really work - vi-VN](https://clarity-skill-sample-2.netlify.app/) ([source](https://www.kaggle.com/code/jhoward/how-random-forests-really-work))
+- [First principles thinking - en-US](https://clarity-skill-sample-3.netlify.app/) ([source](https://fs.blog/first-principles/))
 
 ```text
 /clarity https://use-the-index-luke.com/sql/anatomy
