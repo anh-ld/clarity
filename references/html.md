@@ -26,6 +26,12 @@ diagram, text
 
 Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the `.source` link) and flags long sentences, walls of text, thin cards, broken quiz questions, dead `#` links, and anything loaded from outside the page. Fix every flag in one round, as edits sent together (never resend the whole page), then run it once more. Fix a flag by splitting a sentence or paragraph, turning parallel items into a list, or moving detail to the dropdown, never by dropping content.
 
+**No Python 3** (`python3`, `python`, and `py -3` all fail): never install it. Skip the checks and screenshots, say so in your reply, and fill the page in yourself:
+- Replace `{{base.css}}` (and `{{world.path}}`, if used) with that file from `<skill-dir>/assets/`, by shell command, never by retyping.
+- Replace each `{{src}}` with the source link, keeping the final URL valid (one `?`, then `&amp;`).
+- Start every quiz `<label>` with `<input type="radio" name="q1">`, using its question's id as the name.
+- Search for leftover `{{`: only code samples may keep it.
+
 Once only THIN flags (or none) are left, the script screenshots every SVG you drew, in its real place on the page, and prints the image paths: open them all at once. Each image holds up to 5 drawings: phones at a true 375px on top, desktops below, both read left to right. To view again without the checks, run `python3 <skill-dir>/scripts/view.py <file>`. Don't screenshot with `--window-size=375`: Chrome lays the page out wider and crops it, which looks like overflow.
 
 - **Key figures** (`.stats`): the 3–4 most telling figures. If the topic has no real numbers, use key words ("New SHA"), never made-up counts ("1 rule"). Each label makes sense alone.
@@ -33,6 +39,7 @@ Once only THIN flags (or none) are left, the script screenshots every SVG you dr
 - **Every section is a white card,** except the contents list and the closing box.
 - **Contents** (`.toc`): only past about 6 cards, folded in a `<details>` (closed by default) whose summary says "Contents" and the card count in the page's language. Each card gets `id="c1"`, `c2`, ...; the list links to them in order.
 - **Quiz** (`.deck`): one full-width slide per question, `id="q1"`, `q2`, .... `.qn` links every card the question tests. `.opts` holds the options as `<label>`s (the script adds their radios); `.whys` holds one reason per option in the same order, opening with ✅ or ❌. Mark the right option and its reason `class="ok"`. `.qnav` links `← Previous` and `Next →` (none before the first or after the last). Picking an option marks it, the right one, and shows both reasons.
+- **Good to know** (what you add): `<div class="tiles"><div><span class="emoji">💡</span><div><h3>Good to know</h3><p>..</p><p class="note">From Clarity, not the author</p></div></div></div>`. Reserve 💡 and this title for it.
 - **`--dark`:** use `<html data-theme="dark">`.
 
 ## Diagrams

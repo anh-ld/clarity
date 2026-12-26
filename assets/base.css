@@ -135,6 +135,7 @@ pre code{padding:0;background:none}
 .anchor code{background:#0003}
 .anchor h2{font-size:clamp(22px,3.6vw,30px);text-align:center}
 .note{font-size:14px;color:var(--muted)}
+.tiles .note{margin-top:6px;font-size:13px}
 
 /* Quiz: one slide per question, answers shown with :has(), no JavaScript */
 .deck{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:32px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}

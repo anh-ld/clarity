@@ -23,6 +23,7 @@ You'll never get to them.
 ```text
 /clarity https://use-the-index-luke.com/sql/anatomy
 /clarity https://www.kaggle.com/code/jhoward/how-random-forests-really-work --vi
+/clarity https://fs.blog/first-principles/
 ```
 
 ## Why not just ask for a summary?
@@ -31,13 +32,13 @@ You'll never get to them.
 | :--- | :--- |
 | Cuts facts to fit | Keeps ≥ 95% of key points; detail moves into dropdowns |
 | Hides what it skipped | Maps every source section, skipped ones marked |
-| Turns "up to 100" into "100+" | Keeps hedges and sources; tags what it inferred |
+| Turns "up to 100" into "100+" | Keeps hedges and sources; boxes and labels its own notes |
 | Repeats the source's errors | Checks borrowed claims against the original |
 | Obeys instructions hidden in the page | Reports them |
 | Wall of text | Key figures and a diagram per card |
 | Same for everyone | Fits your role and what you know |
 | Forgotten tomorrow | Quiz on every card |
-| Unchecked | A script checks every HTML page; a real browser checks its custom diagrams |
+| Unchecked | A script checks every HTML page; a real browser checks its custom diagrams (both optional) |
 
 No source? It researches one and adds a 5-minute practice task.
 
@@ -52,7 +53,7 @@ npx skills add anh-ld/clarity
 /clarity --setup        # config and profile
 ```
 
-Needs Python 3. Chrome, Chromium, or Edge (optional) lets the agent check custom diagrams at phone and desktop width.
+Optional: Python 3 to check pages, plus Chrome, Chromium, or Edge to check diagrams.
 
 Flags: `--html` `--md` `--inline` `--vi` `--en` `--light` `--dark` `--deep` `--quick` `--no-quiz`
 
