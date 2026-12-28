@@ -75,7 +75,7 @@ With the whole source in mind, plan before writing:
 
 ## Page outline
 
-1. **Hero:** title, main idea, source link, and 3–4 key figures, each explained in a card.
+1. **Hero:** title, main idea, source link, and the core key figures, each explained in a card. No fixed count: only those the main idea rests on.
 2. **Overview map,** only when the topic is one system, process, or chain and that shape is the point: one diagram of the explanation from the plan. Its nodes are the steps or parts, not the card titles; each links to the card that explains it. Skip it when the cards are separate items (tips, pros and cons) or the cards already walk a timeline.
 3. **Contents,** past about 6 cards, folded by default: one line per card, its topic in 2–5 words and the source sections it covers ("§1.8"). Source sections no card covers get a line marked skipped; only filler (ads, intros, off-topic) may be skipped.
 4. **Cards,** as planned.

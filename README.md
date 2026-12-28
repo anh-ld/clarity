@@ -6,7 +6,7 @@ You'll never get to them.
 **`/clarity` turns each into one page you skim in two minutes, with at least 95% of the key points kept.**
 
 ```text
-┌─ HERO    the one idea · 3–4 key figures · a map, if the parts connect
+┌─ HERO    the one idea · core key figures · a map, if the parts connect
 ├─ CARD    takeaway → diagram → ▸ dropdown: deeper, linked to the exact source spot
 ├─ CARD    ...one per idea, as many as the source needs
 ├─ CLOSE   3 takeaways, each tagged with when it applies
