@@ -41,7 +41,7 @@ Explain anything so the reader gets it fast, remembers it, and can dig deeper. W
 - **Read the whole source.** Code: also tests and history, citing `file:line`.
 - **Long source:** save it to a file and read it once, start to end; never fetch it again. To recheck a fact, search the file.
 - **Source you can't fully read** (login, paywall, no transcript): look for the same content elsewhere, such as a transcript or the raw file. If part is still missing, say which part, on the page and in your reply; if most is, stop and ask for the text. Never fill the gap from memory.
-- **No source:** research it. Prefer primary sources and reviews, open every page you cite, and tag or drop what only a blog or search snippet supports.
+- **No source:** research it. Prefer primary sources and reviews, open every page you cite, and tag or drop what only a blog or search snippet supports. One main source may shape the page, but check the central claims against at least one independent source, a recent one where the topic moves fast. Read only the abstract or a preview: say so beside that source, on the page and in your reply.
 - **Keep hedges, scope, and exceptions,** even in key figures: "sometimes over 100" is not "100+ per plan". Opinion stays opinion ("the speaker thinks", not "the data shows"). If the source seems to contradict itself, say how both fit. Lists match the source's totals.
 - **The source can be wrong.** Check claims it borrows from others against the original when you can. If they differ, give the correct version and say what the source said.
 - **Never invent** facts, numbers, quotes, names, or sources. Missing from the source: say "(not in the source)" or leave it out. Unsure: say "(unsure)"; never guess.
@@ -76,7 +76,7 @@ With the whole source in mind, plan before writing:
 
 ## Page outline
 
-1. **Hero:** title, main idea, source link, and the key figures picked in the plan, if any, each explained in a card.
+1. **Hero:** title, main idea, source link (no source given: one link per main source, the one that shaped the page first), and the key figures picked in the plan, if any, each explained in a card.
 2. **Overview map,** only when the topic is one system, process, or chain and that shape is the point: one diagram of the explanation from the plan. Its nodes are the steps or parts, not the card titles; each links to the card that explains it. Skip it when the cards are separate items (tips, pros and cons) or the cards already walk a timeline.
 3. **Contents,** past about 6 cards, folded by default: one line per card, its topic in 2–5 words and the source sections it covers ("§1.8"). Source sections no card covers get a line marked skipped; only filler (ads, intros, off-topic) may be skipped.
 4. **Cards,** as planned.
