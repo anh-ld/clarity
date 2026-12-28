@@ -54,9 +54,10 @@ Explain anything so the reader gets it fast, remembers it, and can dig deeper. W
 With the whole source in mind, plan before writing:
 1. Privately list every key point with its context. This list is the 95% check.
 2. **Set the start and the end:** what this reader already knows about the topic, and the explanation they should be able to give a friend afterwards, in a few plain sentences. Its core is the **one main idea**.
-3. **Build the path between them:** the questions this reader would ask, in order, each answerable from what came before. Each becomes a card: one idea each, as many cards as needed, never a fixed number or length. The second card at the latest answers the title.
-4. **Give every listed point one home** (rule 2): the card text if the path needs it; otherwise the closest card's dropdown, or its own card if it is a separate idea. Keep points that don't fit the path.
-5. Check the plan against the list.
+3. **Pick the key figures** for the hero. Take each number on the list by itself and ask: "If this number were very different, would the main idea be wrong?" Yes: it goes in the hero. No: it stays in its card, however impressive. When several prove the same point, keep the strongest. Stop when the numbers run out, not when the row looks full: none, one, and seven are all normal.
+4. **Build the path between them:** the questions this reader would ask, in order, each answerable from what came before. Each becomes a card: one idea each, as many cards as needed, never a fixed number or length. The second card at the latest answers the title.
+5. **Give every listed point one home** (rule 2): the card text if the path needs it; otherwise the closest card's dropdown, or its own card if it is a separate idea. Keep points that don't fit the path.
+6. Check the plan against the list.
 
 ## Write each card
 
@@ -75,7 +76,7 @@ With the whole source in mind, plan before writing:
 
 ## Page outline
 
-1. **Hero:** title, main idea, source link, and the core key figures, each explained in a card. No fixed count: only those the main idea rests on.
+1. **Hero:** title, main idea, source link, and the key figures picked in the plan, if any, each explained in a card.
 2. **Overview map,** only when the topic is one system, process, or chain and that shape is the point: one diagram of the explanation from the plan. Its nodes are the steps or parts, not the card titles; each links to the card that explains it. Skip it when the cards are separate items (tips, pros and cons) or the cards already walk a timeline.
 3. **Contents,** past about 6 cards, folded by default: one line per card, its topic in 2–5 words and the source sections it covers ("§1.8"). Source sections no card covers get a line marked skipped; only filler (ads, intros, off-topic) may be skipped.
 4. **Cards,** as planned.
@@ -117,7 +118,7 @@ The reader wants to learn the topic, so also:
 5. Reply with a short summary, the level you wrote for and why, any key points left out, and the file link.
 
 **Handing off a plan** (plan mode, or another model builds the page): notes, not a draft; the builder writes the page from the source.
-- **Settings:** output path, colors, what the reader already knows, the explanation they should be able to give, main idea, overview map (its nodes and links, or none), the saved source file.
+- **Settings:** output path, colors, what the reader already knows, the explanation they should be able to give, main idea, key figures (each with why the main idea would be wrong without it, or "none"), overview map (its nodes and links, or none), the saved source file.
 - **Per card:** takeaway, diagram, dropdown question, and facts with exact figures, hedges, who said it, and source spots.
 - **Quiz:** one line per question: cards tested, situation, right answer, tempting wrong one.
 - **Closing, where to go next:** one line each.
