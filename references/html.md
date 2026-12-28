@@ -24,11 +24,13 @@ diagram, text
 </main>
 ```
 
-Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the `.source` link) and flags long sentences, walls of text, thin cards, broken quiz questions, dead `#` links, and anything loaded from outside the page. Fix every flag in one round, as edits sent together (never resend the whole page), then run it once more. Fix a flag by splitting a sentence or paragraph, turning parallel items into a list, or moving detail to the dropdown, never by dropping content.
+Several main sources: one `<a class="source">` each, never one link naming them all. `{{src}}` is the first; link to the others by full URL.
+
+Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the first `.source` link) and flags long sentences, walls of text, thin cards, broken quiz questions, dead `#` links, and anything loaded from outside the page. Fix every flag in one round, as edits sent together (never resend the whole page), then run it once more. Fix a flag by splitting a sentence or paragraph, turning parallel items into a list, or moving detail to the dropdown, never by dropping content.
 
 **No Python 3** (`python3`, `python`, and `py -3` all fail): never install it. Skip the checks and screenshots, say so in your reply, and fill the page in yourself:
 - Replace `{{base.css}}` (and `{{world.path}}`, if used) with that file from `<skill-dir>/assets/`, by shell command, never by retyping.
-- Replace each `{{src}}` with the source link, keeping the final URL valid (one `?`, then `&amp;`).
+- Replace each `{{src}}` with the first source link, keeping the final URL valid (one `?`, then `&amp;`).
 - Start every quiz `<label>` with `<input type="radio" name="q1">`, using its question's id as the name.
 - Search for leftover `{{`: only code samples may keep it.
 
