@@ -34,7 +34,7 @@ Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and
 
 Once only THIN flags (or none) are left, the script screenshots every SVG you drew, in its real place on the page, and prints the image paths: open them all at once. Each image holds up to 5 drawings: phones at a true 375px on top, desktops below, both read left to right. To view again without the checks, run `python3 <skill-dir>/scripts/view.py <file>`. Don't screenshot with `--window-size=375`: Chrome lays the page out wider and crops it, which looks like overflow.
 
-- **Key figures** (`.stats`): the 3–4 most telling figures. If the topic has no real numbers, use key words ("New SHA"), never made-up counts ("1 rule"). Each label makes sense alone.
+- **Key figures** (`.stats`): only the core metrics, those the main idea rests on, as many as there are; no fixed count. Never add trivia to fill the row or count the page's own parts ("4 steps", "10 tips"). If the topic has no real numbers, use key words ("New SHA"); if nothing is core, leave `.stats` out. Each label makes sense alone.
 - **Overview map:** right after `.stats`, inside the hero. Use a `.flow` or an SVG in the content's real shape, following the diagram rules below; each node's name links to its card (`<a href="#c1">`). Past about 6 nodes, group them so it stays readable at 375px. With a contents list too, the map comes first.
 - **Every section is a white card,** except the contents list and the closing box.
 - **Contents** (`.toc`): only past about 6 cards, folded in a `<details>` (closed by default) whose summary says "Contents" and the card count in the page's language. Each card gets `id="c1"`, `c2`, ...; the list links to them in order.
