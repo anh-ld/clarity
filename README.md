@@ -10,7 +10,7 @@ You'll never get to them.
 ├─ CARD    takeaway → diagram → ▸ dropdown: deeper, linked to the exact source spot
 ├─ CARD    ...one per idea, as many as the source needs
 ├─ CLOSE   3 takeaways, each tagged with when it applies
-├─ QUIZ    new situations that test every card
+├─ QUIZ    with --quiz: new situations that test every card
 └─ NEXT    what to read, try, and learn next
 ```
 
@@ -37,7 +37,7 @@ You'll never get to them.
 | Obeys instructions hidden in the page | Reports them |
 | Wall of text | Key figures and a diagram per card |
 | Same for everyone | Fits your role and what you know |
-| Forgotten tomorrow | Quiz on every card |
+| Forgotten tomorrow | `--quiz` tests you on every card |
 | Unchecked | A script checks every HTML page; a real browser checks its custom diagrams (both optional) |
 
 No source? It researches one and adds a 5-minute practice task.
@@ -53,15 +53,15 @@ npx skills add anh-ld/clarity
 /clarity --setup        # config and profile
 ```
 
-Optional: Python 3 to check pages, plus Chrome, Chromium, or Edge to check diagrams.
+Optional: Python 3 to build pages faster and check them, plus Chrome, Chromium, or Edge to check diagrams.
 
-Flags: `--html` `--md` `--inline` `--vi` `--en` `--light` `--dark` `--deep` `--quick` `--no-quiz`
+Flags: `--html` `--md` `--inline` `--vi` `--en` `--light` `--dark` `--deep` `--quick` `--quiz` `--no-quiz`
 
 ## Config (`~/.config/clarity/config.yaml`)
 
 - `format`: `html` (default) | `md` | `inline`
 - `locale`: `auto` (default: your language) | `vi-VN` | `en-US` | any language code
 - `theme`: `light` (default) | `dark`
-- `check_in`: `true` (default) | `false` (skip the quiz)
+- `check_in`: `false` (default) | `true` (add a quiz to every page)
 - `output_dir`: `auto` (default: artifact or workspace) | custom path
 - `profile`: built on first use, updated over time (max 6 lines)
