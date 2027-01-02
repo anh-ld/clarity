@@ -1,8 +1,11 @@
-"""Finish a Clarity page: fill in {{base.css}}, {{world.path}}, {{src}}, and quiz radios, then flag text that is too long or too thin,
+"""Finish a Clarity page: build it if it is in the compact syntax, fill in {{base.css}}, {{world.path}}, {{src}}, and quiz radios, then flag text that is too long or too thin,
 broken quiz questions, dead links, and outside files.
 With no flags left, it screenshots any SVG drawing (view.py).
-Usage: python3 inline.py page.html   (safe to run again after edits)"""
+Usage: python3 inline.py page.txt [page.html]   (compact syntax; edit the .txt and run again)
+       python3 inline.py page.html              (HTML written by hand; safe to run again after edits)"""
 import html, pathlib, re, subprocess, sys
+
+from compact import convert
 
 # Piped output on Windows is not UTF-8 by default, so printing Vietnamese or Chinese would crash.
 sys.stdout.reconfigure(encoding="utf-8")
@@ -14,10 +17,19 @@ def flag(message):
     print(message)
 
 
-page = pathlib.Path(sys.argv[1])
+written = page = pathlib.Path(sys.argv[1])
 src = page.read_text(encoding="utf-8")
+if page.suffix != ".html":
+    page = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else page.with_suffix(".html")
+    src, problems = convert(src)
+    for problem in problems:
+        flag(problem)
+    if not src:
+        sys.exit(1)
 for name in ("base.css", "world.path"):
-    src = src.replace("{{%s}}" % name, (pathlib.Path(__file__).parent.parent / "assets" / name).read_text(encoding="utf-8"))
+    # On one line, so the lines below keep their numbers.
+    asset = (pathlib.Path(__file__).parent.parent / "assets" / name).read_text(encoding="utf-8")
+    src = src.replace("{{%s}}" % name, " ".join(asset.split("\n")))
 tag = re.search(r'<a\b[^>]*class="source"[^>]*>', src)
 if source := tag and re.search(r'href="([^"#]+)', tag[0]):
     if "?" not in source[1]:
@@ -59,7 +71,7 @@ def blank(pattern, markup):
 
 
 def line(found):
-    """Line of the saved file where this match starts, so a flag can be fixed without searching."""
+    """Line of the written file where this match starts, so a flag can be fixed without searching."""
     return src.count("\n", 0, found.start()) + 1
 
 
@@ -138,6 +150,8 @@ if dead := sorted({h for h in re.findall(r'href="#([^"]+)"', src) if h not in id
 if outside := re.findall(r'<script\b[^>]*>|<(?:img|iframe|link|source|video|audio)\b[^>]*(?:src|href)="(?:https?:)?//[^>]*>|@import[^;]*;|url\(["\']?(?:https?:)?//[^)]*\)', src):
     flag(f"NOT SELF-CONTAINED: remove {', '.join(o[:80] for o in outside)} (no JavaScript, no outside files)")
 
+if flags and page != written:
+    print(f"Lines are those of {written}: fix them there, not in the HTML.")
 print(f"{count(visible)} visible words. Saved {page}", flush=True)
 # THIN flags may be fine as they are, so only the others hold the screenshot back.
 if not [f for f in flags if not f.startswith("THIN")] and re.search(r"<svg\b[^>]*\bviewBox", src):

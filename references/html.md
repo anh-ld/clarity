@@ -1,48 +1,107 @@
 # HTML guide
 
-One self-contained file: no JavaScript, no external requests. Write it like this, keeping `{{base.css}}` as is (don't read or type the shared CSS):
+Write the page in the compact syntax below, a small Markdown; the script turns it into one self-contained HTML file (no JavaScript, no external requests). It adds every tag, id, and class, the CSS, the contents list, question numbers and links, so type none of them. This guide is all you need: don't open the scripts or the CSS.
 
-```html
-<!DOCTYPE html><html lang="PAGE LANGUAGE"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clarity — ...</title>
-<style>:root{--a:...;--b:...}
-{{base.css}}</style>
-<main class="page">
-<header class="hero"><h1>...</h1><p>main idea</p><a class="source" href="...">🎬 ...</a>
-<div class="stats"><div><span class="emoji">🔍</span><b>~100%</b>label</div>...</div></header>
-<nav class="toc" aria-label="Contents"><details><summary>Contents · 8 cards</summary><ol><li><a href="#c1"><b>2–5 word topic</b><span>§1.2</span></a></li>...</ol></details></nav>
-<section class="card" id="c1"><header class="head"><span>📖</span><div><h2>takeaway</h2><p>optional subtitle</p></div></header>
-diagram, text
-<details><summary>question</summary>...<p><a href="{{src}}&amp;t=57s">...</a></p></details></section>
-<section class="anchor"><h2>main idea</h2><ol><li><b>When:</b> ...</li></ol></section>
-<section class="card quiz" id="quiz"><header class="head"><span>🧠</span><div><h2>Check yourself</h2><p>8 questions · pick an answer to see why</p></div></header>
-<div class="deck"><div id="q1"><p class="qn">QUESTION 1 OF 8 · <a href="#c2">topic</a></p><h3>situation and question</h3>
-<div class="opts"><label>option</label><label class="ok">option</label>...</div>
-<div class="whys"><p>❌ why the 1st fails</p><p class="ok">✅ why the 2nd is right</p>...</div>
-<p class="qnav"><a href="#q2">Next →</a></p></div>...</div></section>
-<section class="card more"><header class="head">...</header><details>...</details><p class="note">source note</p></section>
-</main>
+```text
+lang: en
+color: #1a34d8 #e2432a
+contents: Contents · {n} cards
+# Page title
+The main idea.
+source: 🎬 Talk by A. Person, 2026 | https://example.com/talk
+stat: 🔍 | ~100% | what it measures
+
+## 📖 The takeaway
+toc: 2–5 word topic | §1.2
+> optional subtitle
+
+:flow
+📋 | Plan | 2–4 words
+🔨 | [Build](#c2) | 2–4 words
+
+A paragraph, with **bold**, *italic*, `code`, and a [link](https://example.com).
+
+- a list item
+
+💡 What you add yourself; the box and its "not the author" line come with it.
+- a list right under it goes in the box too
+
+? The question this dropdown answers
+Everything down to the next `?` or `##` is inside it: text, lists, tables, diagrams.
+[12:05]({{src}}&t=725s)
+
+##! The main idea, as the closing box
+1. **Before you delegate:** ...
+
+##+ 🚀 Go deeper
+? Where to go next
+- **Read more:** ...
+
+note: source note
 ```
 
-Several main sources: one `<a class="source">` each, never one link naming them all. `{{src}}` is the first; link to the others by full URL.
+- **Settings,** above the title: `lang` and `color` (main, then contrast) always; `contents` only past about 6 cards ({n} = card count; then every card needs a `toc:` line); `skip: topic | §2.1`, one per source section no card covers; `theme: dark` for `--dark`. Page not in English: translate the labels too, `know: Good to know | From Clarity, not the author` (no author: "not the source"; an English page with no author sets this too).
+- **Cards** are numbered in order: link to them as `#c1`, `#c2`, .... `?+` instead of `?` starts a dropdown open.
+- **Sources:** one `source:` line per main source, never one naming them all. `{{src}}` is the first one's URL; link to the others by full URL.
+- **Blocks:** leave a blank line after each. Tables are Markdown tables; code goes in ``` fences. Write `\|` for a | inside a row, and put a literal tag in backticks.
+- **Anything else,** such as an SVG `<figure>`, is plain HTML, starting on its own line.
 
-Then run `python3 <skill-dir>/scripts/inline.py <file>`. It fills in the CSS and `{{src}}` (the first `.source` link) and flags long sentences, walls of text, thin cards, broken quiz questions, dead `#` links, and anything loaded from outside the page. Fix every flag in one round, as edits sent together (never resend the whole page), then run it once more. Fix a flag by splitting a sentence or paragraph, turning parallel items into a list, or moving detail to the dropdown, never by dropping content.
+**Diagrams:**
 
-**No Python 3** (`python3`, `python`, and `py -3` all fail): never install it. Skip the checks and screenshots, say so in your reply, and fill the page in yourself:
-- Replace `{{base.css}}` (and `{{world.path}}`, if used) with that file from `<skill-dir>/assets/`, by shell command, never by retyping.
-- Replace each `{{src}}` with the first source link, keeping the final URL valid (one `?`, then `&amp;`).
-- Start every quiz `<label>` with `<input type="radio" name="q1">`, using its question's id as the name.
-- Search for leftover `{{`: only code samples may keep it.
+```text
+:tiles
+🎯 | Name | text
+- optional list item in the same box
+✅ | Do | a green box
+❌ | Don't | a red box
 
-Once only THIN flags (or none) are left, the script screenshots every SVG you drew, in its real place on the page, and prints the image paths: open them all at once. Each image holds up to 5 drawings: phones at a true 375px on top, desktops below, both read left to right. To view again without the checks, run `python3 <skill-dir>/scripts/view.py <file>`. Don't screenshot with `--window-size=375`: Chrome lays the page out wider and crops it, which looks like overflow.
+:scale 🙈 Skip | Read 👀
+🧪 | Name | text
 
-- **Key figures** (`.stats`): only the numbers picked in the plan; if it picked none, leave `.stats` out. Real measurements only: never words or ideas, and never counts of the page's own parts ("4 steps", "10 tips"). Each label makes sense alone.
-- **Overview map:** right after `.stats`, inside the hero. Use a `.flow` or an SVG in the content's real shape, following the diagram rules below; each node's name links to its card (`<a href="#c1">`). Past about 6 nodes, group them so it stays readable at 375px. With a contents list too, the map comes first.
-- **Every section is a white card,** except the contents list and the closing box.
-- **Contents** (`.toc`): only past about 6 cards, folded in a `<details>` (closed by default) whose summary says "Contents" and the card count in the page's language. Each card gets `id="c1"`, `c2`, ...; the list links to them in order.
-- **Quiz** (`.deck`): one full-width slide per question, `id="q1"`, `q2`, .... `.qn` links every card the question tests. `.opts` holds the options as `<label>`s (the script adds their radios); `.whys` holds one reason per option in the same order, opening with ✅ or ❌. Mark the right option and its reason `class="ok"`. `.qnav` links `← Previous` and `Next →` (none before the first or after the last). Picking an option marks it, the right one, and shows both reasons.
-- **Good to know** (what you add): `<div class="tiles"><div><span class="emoji">💡</span><div><h3>Good to know</h3><p>..</p><p class="note">From Clarity, not the author</p></div></div></div>`. Reserve 💡 and this title for it.
-- **`--dark`:** use `<html data-theme="dark">`.
+:versus
+Before | After
+🔐 SSH | 🔑 Passkey
+
+:cols
+Name | text
+```
+```html
+<figure><svg viewBox="0 0 440 240" role="img" aria-label="..">..</svg><figcaption>..</figcaption></figure>
+```
+
+**Quiz,** only when it is on, between the closing and Go deeper. `Q` lists the cards it tests; `+` marks the right option. Page not in English: add `quiz: QUESTION {i} OF {n} | ← Previous | Next →` to the settings, translated.
+
+```text
+##? 🧠 Check yourself
+> Pick an answer to see why
+Q c2, c5: situation and question
+- tempting option :: why it fails
++ right option :: why it is right
+- other option :: why it fails
+```
+
+## Build
+
+Write the page and run the script **in one command** if your shell allows it. Keep the `.txt` in a temporary folder; the HTML goes to the output path:
+
+```bash
+cat > <tmp>/clarity-<slug>.txt <<'CLARITY'
+...
+CLARITY
+python3 <skill-dir>/scripts/inline.py <tmp>/clarity-<slug>.txt <output_dir>/clarity-<slug>.html
+```
+
+It flags syntax slips, long sentences, walls of text, thin cards, broken quiz questions, dead `#` links, and anything loaded from outside the page, with line numbers of the `.txt`. Fix every flag in one round, as edits to the `.txt` sent together (never resend the whole page, never edit the HTML), and rerun the script in the same command. Fix a flag by splitting a sentence or paragraph, turning parallel items into a list, or moving detail to the dropdown, never by dropping content.
+
+**No Python 3** (`python3`, `python`, and `py -3` all fail): never install it. Write the HTML yourself, following `references/raw-html.md`. Skip the checks and screenshots, and say so in your reply.
+
+Once only THIN flags (or none) are left, the script screenshots every SVG you drew, in its real place on the page, and prints the image paths: open them all at once. Each image holds up to 5 drawings: phones at a true 375px on top, desktops below, both read left to right. To view again without the checks, run `python3 <skill-dir>/scripts/view.py <html file>`. Don't screenshot with `--window-size=375`: Chrome lays the page out wider and crops it, which looks like overflow.
+
+## Parts of the page
+
+- **Key figures** (`stat:`): only the numbers picked in the plan; if it picked none, write no `stat:` line. Real measurements only: never words or ideas, and never counts of the page's own parts ("4 steps", "10 tips"). Each label makes sense alone.
+- **Overview map:** right after the `stat:` lines, above the first card. Use a `:flow` or an SVG in the content's real shape, following the diagram rules below; each node's name links to its card. Past about 6 nodes, group them so it stays readable at 375px.
+- **Good to know** (`💡`): only for what you add. Reserve 💡 for it.
 
 ## Diagrams
 
@@ -50,27 +109,17 @@ Pick the simplest one that fits; when two fit equally, neighboring cards use dif
 
 | Content | Use |
 | :--- | :--- |
-| Ideas, traits | `.tiles` |
-| Do / don't | one `.tiles` with a `.good` and a `.bad` box, their emoji ✅ and ❌ (never color alone) |
-| Process | `.flow` |
-| One factor, between two extremes | `.ends` + `.scale`, 3 positions |
-| Two factors crossed (2×2, 3×3) | `<table>`: one factor across, the other down, every cell filled ("no figure given" if the source has none) |
-| Layers, before / after, with / without | `.versus` with two `.stack` lists |
+| Ideas, traits | `:tiles` |
+| Do / don't | one `:tiles` with a ✅ and a ❌ row |
+| Process | `:flow` |
+| One factor, between two extremes | `:scale`, 3 rows |
+| Two factors crossed (2×2, 3×3) | a table: one factor across, the other down, every cell filled ("no figure given" if the source has none) |
+| Layers, before / after, with / without | `:versus`, labels in its first row |
 | Amounts, shares, time | SVG bars, ring, curve, or axis |
 | Branches, trees, networks | SVG dots and lines in their real shape |
 | Places | SVG map: read `references/map.md` |
 
-```html
-<div class="tiles"><div><span class="emoji">🎯</span><div><h3>..</h3><p>..</p></div></div></div>
-<ol class="flow"><li><span class="emoji">📋</span><b>Plan</b><span>2–4 words</span></li></ol>
-<div class="ends"><span>🙈 Skip</span><span>Read 👀</span></div>
-<div class="scale"><div><span class="emoji">🧪</span><div><h3>..</h3><p>..</p></div></div></div>
-<div class="versus"><ul class="stack"><li class="label">Before</li><li>🔐 SSH</li></ul><b>→</b><ul class="stack">..</ul></div>
-<figure><svg viewBox="0 0 440 240" role="img" aria-label="..">..</svg><figcaption>..</figcaption></figure>
-<div class="cols"><div><h3>..</h3><p>..</p></div></div>
-```
-
-- **Text** under a diagram: short paragraphs, a list, or `.cols`.
+- **Text** under a diagram: short paragraphs, a list, or `:cols`.
 - **Arrows** mean "leads to". Something that blocks or replaces a step is not the next step, and outcomes that exclude each other (hit or miss) sit side by side, never in one chain.
 - **Emoji** are literal, never a pun (🐚 is not a shell). The same thing keeps the same emoji. None inside sentences.
 - **SVG** only when size, position, or shape is the point; compute amounts to scale. Networks show what flows: label each line with a verb ("writes", "polls 30s"). Keep the `viewBox` about 440 wide, labels 1–4 words at the default size (22; smaller is unreadable on phones, so cut or space out labels instead), and colors `var(--deep)`, `var(--pop)` for what must stand out, and `var(--edge)` for lines (curves need `fill="none"`).
@@ -79,6 +128,6 @@ Pick the simplest one that fits; when two fit equally, neighboring cards use dif
 
 **One strong color, everything else neutral.** The CSS puts it on the key figures (accent text on a light tint), the closing box, and arrows; emoji bring the rest. Never add tints, colored borders, gradients, or a color per box: that is the AI look.
 
-- `--a` **main:** name the thing people picture first for this topic (logo, object, or place) and take its color, made rich. If it is orange (even red-orange), yellow, brown, black, white, or grey, take the next thing's color: those turn muddy or colorless. Purple, indigo, and teal only when the thing really has that color.
-- `--b` **contrast:** clearly different from `--a`, used only inside SVG diagrams, as `var(--pop)` (it lightens itself in dark mode), to mark the one part that matters.
-- `.good` and `.bad` are only for right and wrong.
+- **Main** (first in `color:`, `--a`): name the thing people picture first for this topic (logo, object, or place) and take its color, made rich. If it is orange (even red-orange), yellow, brown, black, white, or grey, take the next thing's color: those turn muddy or colorless. Purple, indigo, and teal only when the thing really has that color.
+- **Contrast** (second, `--b`): clearly different from `--a`, used only inside SVG diagrams, as `var(--pop)` (it lightens itself in dark mode), to mark the one part that matters.
+- Green and red (`:tiles` rows opening with ✅ and ❌) are only for right and wrong.

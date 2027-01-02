@@ -16,6 +16,7 @@ Explain anything so the reader gets it fast, remembers it, and can dig deeper. W
 
 - No topic and no `--setup`: ask for one.
 - **Config:** read `~/.config/clarity/config.yaml`; if it is missing, or on `--setup`, follow `references/setup.md`.
+- **Few turns:** every extra turn costs time. Send calls that don't depend on each other together: first the config, `references/html.md` (for HTML), `python3 --version`, and the source, all at once. Chain commands that do.
 - **Profile:** add lasting reader traits (<= 6 lines), never secrets or one-off topics, and say so in one line of your reply. `learning` holds fields they say they are new to or keep asking about; one moves to `strong` only when the reader shows they know it, not because a page covered it. `style` shapes wording and layout, never which facts stay.
 - Flags override the config for one run:
 
@@ -24,9 +25,9 @@ Explain anything so the reader gets it fast, remembers it, and can dig deeper. W
 | `--html`, `--md`, `--inline` | Output format (`--inline`: in the chat) |
 | `--vi`, `--en`, `<language tag>` | Page language |
 | `--light`, `--dark` | Theme |
+| `--quiz`, `--no-quiz` | Quiz on or off (off unless the config says `check_in: true`) |
 | `--quick` | No dropdowns or quiz; Go deeper keeps only the source note |
 | `--deep` | More edge cases, code, and citations; key dropdowns start open |
-| `--no-quiz` | No quiz |
 
 ## Match the reader
 
@@ -40,6 +41,7 @@ Explain anything so the reader gets it fast, remembers it, and can dig deeper. W
 
 - **Read the whole source.** Code: also tests and history, citing `file:line`.
 - **Long source:** save it to a file and read it once, start to end; never fetch it again. To recheck a fact, search the file.
+- **Don't wait on slow fetches:** fetch all the pages you need in one parallel call, each with a limit of about 30 seconds. One that fails or hangs gets one try by another route, then counts as a part you can't read (next point). Don't poll in a loop, and don't download video, audio, or datasets when text says the same. The limit is per fetch, never a reason to skip part of a source you can reach.
 - **Source you can't fully read** (login, paywall, no transcript): look for the same content elsewhere, such as a transcript or the raw file. If part is still missing, say which part, on the page and in your reply; if most is, stop and ask for the text. Never fill the gap from memory.
 - **No source:** research it. Prefer primary sources and reviews, open every page you cite, and tag or drop what only a blog or search snippet supports. One main source may shape the page, but check the central claims against at least one independent source, a recent one where the topic moves fast. Read only the abstract or a preview: say so beside that source, on the page and in your reply.
 - **Keep hedges, scope, and exceptions,** even in key figures: "sometimes over 100" is not "100+ per plan". Opinion stays opinion ("the speaker thinks", not "the data shows"). If the source seems to contradict itself, say how both fit. Lists match the source's totals.
@@ -81,12 +83,12 @@ With the whole source in mind, plan before writing:
 3. **Contents,** past about 6 cards, folded by default: one line per card, its topic in 2–5 words and the source sections it covers ("§1.8"). Source sections no card covers get a line marked skipped; only filler (ads, intros, off-topic) may be skipped.
 4. **Cards,** as planned.
 5. **Closing:** the main idea and 3 takeaways to act on, labeled by when they apply ("Before you delegate").
-6. **Quiz** (if `check_in`): its own section (below).
+6. **Quiz,** only with `--quiz` or `check_in: true`: its own section (below).
 7. **Go deeper:** the last card (below).
 
 ## Quiz
 
-Test what the page teaches, with as many questions as that takes; no fixed count.
+Skip this section when the quiz is off. Test what the page teaches, with as many questions as that takes; no fixed count.
 - **Coverage:** every card and every step of the explanation from the plan, plus dropdown points that would change a decision. One question may test several; each names the cards it tests.
 - **Apply, don't recall:** each is a new situation from the reader's work; they decide or predict.
 - **Options:** 3 or 4, in the page's language: the right one, the tempting wrong one, and other plausible ones; vary where the right one sits. Picking any option reveals why it is right or why it fails.
@@ -111,15 +113,15 @@ The reader wants to learn the topic, so also:
 
 ## Build and check
 
-1. **HTML:** follow `references/html.md`. **Markdown:** same content and order, Mermaid or compact tables as diagrams, dropdowns as `<details>`, key figures as one bold line, each quiz answer and its reasons in a `<details>`. **Inline:** tables or ASCII diagrams, no dropdowns, quiz answers after the last question.
+1. **HTML:** follow `references/html.md`; write the page and run its script in one command. **Markdown:** same content and order, Mermaid or compact tables as diagrams, dropdowns as `<details>`, key figures as one bold line, each quiz answer and its reasons in a `<details>`. **Inline:** tables or ASCII diagrams, no dropdowns, quiz answers after the last question.
 2. Write naturally in the page's language, labels included. Save `clarity-<slug>.<html|md>` in `output_dir` (`auto`: the agent's artifact directory, else the workspace).
 3. **View, if the HTML has an SVG you drew** (diagram, map): the script screenshots each at 375px and desktop width. Fix what is clipped, overlapping, or hard to read in one round; look again only if the layout changed. No Python 3 or browser: say so. A page without one skips this.
-4. **Recheck the finished text, after your last edit,** against the source and your plan, putting back anything lost while editing. Then read it as this reader: could they now give the explanation from the plan? Fix the spot where they would get lost. Work from what you wrote and edited; don't read the page file back (it now holds the CSS). If you change anything, rerun the script.
+4. **Recheck the finished text, after your last edit,** against the source and your plan, putting back anything lost while editing. Then read it as this reader: could they now give the explanation from the plan? Fix the spot where they would get lost. Work from what you wrote and edited; don't read the page file back. If you change anything, rerun the script.
 5. Reply with a short summary, the level you wrote for and why, any key points left out, and the file link.
 
 **Handing off a plan** (plan mode, or another model builds the page): notes, not a draft; the builder writes the page from the source.
 - **Settings:** output path, colors, what the reader already knows, the explanation they should be able to give, main idea, key figures (each with why the main idea would be wrong without it, or "none"), overview map (its nodes and links, or none), the saved source file.
 - **Per card:** takeaway, diagram, dropdown question, and facts with exact figures, hedges, who said it, and source spots.
-- **Quiz:** one line per question: cards tested, situation, right answer, tempting wrong one.
+- **Quiz,** if on: one line per question: cards tested, situation, right answer, tempting wrong one.
 - **Closing, where to go next:** one line each.
 - No prose, HTML, or rules from this guide.
